@@ -2,6 +2,7 @@ import { watch } from 'vue';
 import KvCarousel from '../KvCarousel.vue';
 import KvLoadingSpinner from '../KvLoadingSpinner.vue';
 import KvButton from '../KvButton.vue';
+import KvCarouselDocsMdx from './KvCarouselDocs.mdx';
 
 const randomHexColor = (index) => {
 	const defaultColor = '96d4b3';
@@ -66,18 +67,74 @@ const defaultCarouselSlides = `
 export default {
 	title: 'Components/KvCarousel',
 	component: KvCarousel,
+	args: {
+		multipleSlidesVisible: false,
+		emblaOptions: { loop: true },
+		autoplayOptions: {},
+		fadeEnabled: false,
+		slidesToScroll: 'auto',
+		slideMaxWidth: '',
+		asideControls: false,
+		isDotted: false,
+		inCircle: false,
+		controlsTopRight: false,
+		horizontalPadding: null,
+	},
+	argTypes: {
+		multipleSlidesVisible: { control: 'boolean' },
+		emblaOptions: { control: 'object' },
+		autoplayOptions: { control: 'object' },
+		fadeEnabled: { control: 'boolean' },
+		slidesToScroll: { control: 'select', options: ['auto', 'visible'] },
+		slideMaxWidth: { control: 'text' },
+		asideControls: { control: 'boolean' },
+		isDotted: { control: 'boolean' },
+		inCircle: { control: 'boolean' },
+		controlsTopRight: { control: 'boolean' },
+		horizontalPadding: { control: 'object' },
+	},
+	parameters: {
+		docs: {
+			page: KvCarouselDocsMdx,
+			title: 'KvCarousel Docs',
+		},
+	},
 };
 
-export const Default = () => ({
-	components: {
-		KvCarousel,
-	},
+const Template = (templateArgs, { argTypes }) => ({
+	props: Object.keys(argTypes),
+	components: { KvCarousel },
+	setup() { return { args: { ...templateArgs } }; },
 	template: `
-		<kv-carousel style="max-width: 400px;">
+		<kv-carousel style="max-width: 400px;" v-bind="args">
 			${defaultCarouselSlides}
 		</kv-carousel>
 	`,
 });
+
+export const Default = Template.bind({});
+
+export const ComponentOverview = {
+	render: () => ({
+		components: { KvCarousel, KvButton },
+		template: `
+			<div class="tw-bg-gray-50 tw-rounded-md tw-p-6 tw-grid lg:tw-grid-cols-2 tw-gap-4">
+				<div>
+					<p class="tw-text-small tw-mb-1">One slide at a time, with arrows</p>
+					<kv-carousel aria-label="Single slide carousel">
+						${defaultCarouselSlides}
+					</kv-carousel>
+				</div>
+				<div>
+					<p class="tw-text-small tw-mb-1">Dotted controls</p>
+					<kv-carousel :is-dotted="true" aria-label="Dotted carousel">
+						${defaultCarouselSlides}
+					</kv-carousel>
+				</div>
+			</div>
+		`,
+	}),
+};
 
 export const LoopFalse = () => ({
 	components: {
@@ -309,6 +366,73 @@ export const ResponsiveSlides = () => ({
 		>
 			${defaultCarouselSlides}
 		</kv-carousel>
+	`,
+});
+
+const horizontalPaddingSlides = [1, 2, 3, 4, 5, 6]
+	.map((index) => `<template #slide${index}>${generateLoanCardTemplate(index)}</template>`)
+	.join('');
+
+const horizontalPaddingDescription = 'Padding uses the spacing scale (n x 0.5rem, like tw-px-*) per breakpoint: '
+	+ '1rem below md, 2rem from md up. The first card starts inside the padding instead of at the clipped edge. '
+	+ 'With loop on, the previous card shows in the padding only when the padding is wider than the gap '
+	+ 'between cards.';
+
+export const HorizontalPadding = () => ({
+	components: {
+		KvCarousel,
+		KvButton,
+	},
+	template: `
+		<div class="tw-flex tw-flex-col tw-gap-4" style="max-width: 1072px;">
+			<div>
+				<h3 class="tw-mb-2">Default (no horizontal padding)</h3>
+				<kv-carousel
+					:multiple-slides-visible="true"
+					aria-label="Carousel without horizontal padding"
+					class="tw-border tw-border-dashed tw-border-tertiary"
+				>
+					${horizontalPaddingSlides}
+				</kv-carousel>
+			</div>
+			<div>
+				<h3>:horizontal-padding="{ sm: 2, md: 4 }"</h3>
+				<p class="tw-mb-2">${horizontalPaddingDescription}</p>
+				<kv-carousel
+					:multiple-slides-visible="true"
+					:horizontal-padding="{ sm: 2, md: 4 }"
+					aria-label="Carousel with horizontal padding"
+					class="tw-border tw-border-dashed tw-border-tertiary"
+				>
+					${horizontalPaddingSlides}
+				</kv-carousel>
+			</div>
+		</div>
+	`,
+});
+
+const horizontalPaddingNoLoopDescription = 'With loop off, the carousel stops at both ends, so the first card '
+	+ 'starts inside the left padding and, after the last next click, the last card ends inside the right padding.';
+
+export const HorizontalPaddingNoLoop = () => ({
+	components: {
+		KvCarousel,
+		KvButton,
+	},
+	template: `
+		<div style="max-width: 1072px;">
+			<h3>:horizontal-padding="{ sm: 2, md: 4 }" with :embla-options="{ loop: false }"</h3>
+			<p class="tw-mb-2">${horizontalPaddingNoLoopDescription}</p>
+			<kv-carousel
+				:multiple-slides-visible="true"
+				:embla-options="{ loop: false }"
+				:horizontal-padding="{ sm: 2, md: 4 }"
+				aria-label="Carousel with horizontal padding and no loop"
+				class="tw-border tw-border-dashed tw-border-tertiary"
+			>
+				${horizontalPaddingSlides}
+			</kv-carousel>
+		</div>
 	`,
 });
 
