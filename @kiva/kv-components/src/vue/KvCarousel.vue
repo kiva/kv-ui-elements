@@ -2,7 +2,12 @@
 	<section
 		ref="rootEl"
 		class="kv-carousel tw-overflow-hidden tw-w-full"
-		:class="{ 'lg:tw-relative': asideControls, 'tw-relative tw-pt-6': controlsTopRight }"
+		:class="{
+			'lg:tw-relative': asideControls,
+			'tw-relative tw-pt-6': controlsTopRight,
+			'kv-carousel--padded': paddingVars,
+		}"
+		:style="paddingVars"
 		aria-label="carousel"
 	>
 		<!-- Carousel Content -->
@@ -13,6 +18,7 @@
 				'circle-carousel': inCircle
 			}"
 		>
+			<!-- embla reads the loop-seam gap from the last slide's margin, not from flex gap -->
 			<div
 				v-for="(slotName, index) in componentSlotKeys"
 				:key="index"
@@ -21,7 +27,11 @@
 				:aria-label="`slide ${index + 1} of ${componentSlotKeys.length}`"
 				:aria-current="currentIndex === index ? 'true' : 'false'"
 				:inert="isSlideInert(index)"
-				:class="{ 'tw-w-full': !multipleSlidesVisible || slideMaxWidth, 'circle-slide': inCircle }"
+				:class="{
+					'tw-w-full': !multipleSlidesVisible || slideMaxWidth,
+					'circle-slide': inCircle,
+					'tw-mr-4': isLooping && index === componentSlotKeys.length - 1,
+				}"
 				:style="slideMaxWidth ? `max-width:${slideMaxWidth}` :''"
 			>
 				<slot
@@ -112,7 +122,7 @@
 		<!-- Aside Buttons -->
 		<template v-if="asideControls">
 			<div
-				class="tw-hidden lg:tw-flex tw-absolute tw-h-full tw-top-0 tw-items-center"
+				class="tw-hidden lg:tw-flex tw-absolute tw-h-full tw-top-0 tw-left-0 tw-items-center"
 				style="background: linear-gradient(90deg, rgba(0, 0, 0, 0.5) 0%, rgba(0, 0, 0, 0) 100%); width: 8%;"
 			>
 				<button
@@ -157,6 +167,7 @@
 </template>
 
 <script lang="ts">
+import { computed } from 'vue';
 import {
 	mdiChevronLeft,
 	mdiChevronRight,
@@ -165,6 +176,10 @@ import {
 } from '@mdi/js';
 import { carouselUtil } from '../utils/carousels';
 import KvMaterialIcon from './KvMaterialIcon.vue';
+
+const PADDING_BREAKPOINTS = ['sm', 'md', 'lg', 'xl'];
+const SPACING_STEP_REM = 0.5;
+const isValidPadding = (value) => Number.isFinite(value) && value >= 0;
 
 export default {
 	name: 'KvCarousel',
@@ -254,6 +269,15 @@ export default {
 			type: Boolean,
 			default: false,
 		},
+		/**
+		 * Horizontal padding so the first slide isn't clipped, in spacing-scale steps like tw-px-*.
+		 * A number, or a breakpoint object like `{ sm: 2, md: 4 }`; each value carries up to the
+		 * next breakpoint that sets one.
+		 * */
+		horizontalPadding: {
+			type: [Number, Object],
+			default: null,
+		},
 	},
 	emits: [
 		'change',
@@ -267,6 +291,7 @@ export default {
 			goToSlide,
 			handleUserInteraction,
 			isAutoplaying,
+			isLooping,
 			isSlideInert,
 			nextIndex,
 			previousIndex,
@@ -279,6 +304,20 @@ export default {
 			toggleAutoPlay,
 		} = carouselUtil(props, { emit, slots }, {});
 
+		// On the root, not the slide row (embla cancels row padding when looping); CSS vars avoid generated classes
+		const paddingVars = computed(() => {
+			const { horizontalPadding } = props;
+			const values = typeof horizontalPadding === 'number'
+				? { sm: horizontalPadding }
+				: (horizontalPadding ?? {});
+			if (!PADDING_BREAKPOINTS.some((bp) => isValidPadding(values[bp]))) return null;
+
+			let current = 0;
+			return Object.fromEntries(PADDING_BREAKPOINTS.map((bp) => {
+				if (isValidPadding(values[bp])) current = values[bp];
+				return [`--kv-carousel-px-${bp}`, `${current * SPACING_STEP_REM}rem`];
+			}));
+		});
 		return {
 			componentSlotKeys,
 			currentIndex,
@@ -296,6 +335,8 @@ export default {
 			reInit,
 			reInitVisible,
 			rootEl,
+			isLooping,
+			paddingVars,
 			slideIndicatorCount,
 			slideIndicatorListLength,
 			slides,
@@ -306,6 +347,22 @@ export default {
 </script>
 
 <style lang="postcss" scoped>
+.kv-carousel--padded {
+	padding-inline: var(--kv-carousel-px-sm);
+
+	@screen md {
+		padding-inline: var(--kv-carousel-px-md);
+	}
+
+	@screen lg {
+		padding-inline: var(--kv-carousel-px-lg);
+	}
+
+	@screen xl {
+		padding-inline: var(--kv-carousel-px-xl);
+	}
+}
+
 .aside-controls-content {
 	@screen lg {
 		width: 82%;

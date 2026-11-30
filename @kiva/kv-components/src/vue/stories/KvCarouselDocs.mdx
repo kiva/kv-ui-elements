@@ -1,0 +1,300 @@
+import { Canvas, Meta, Story, Controls } from '@storybook/addon-docs/blocks';
+import * as KvCarouselStories from './KvCarousel.stories.js';
+
+<Meta title="Components/KvCarousel" component={KvCarouselStories.Component} />
+
+# KvCarousel
+
+A horizontal carousel that shows slot content one slide, or several slides, at a time.
+
+## Component Overview
+
+KvCarousel is built on Embla Carousel. Each named slot (`slide1`, `slide2`, …) becomes a slide, and people move through them by swiping, dragging, or with the controls. It loops by default, can show several slides at once, can autoplay or fade, and offers four control styles: arrows with a counter, dots, large side arrows, and compact arrows in the top-right corner.
+
+<Story of={KvCarouselStories.ComponentOverview} />
+
+## Table of Contents
+
+- [Variations](#variations)
+- [Usage Information](#usage-information)
+- [Behavior](#behavior)
+- [Anatomy](#anatomy)
+- [Specs](#specs)
+- [Best Practices](#best-practices)
+- [Accessibility](#accessibility)
+- [Component Properties + Demo](#component-properties)
+- [Code Examples](#code-examples)
+
+---
+
+## Variations
+
+KvCarousel shows one full-width slide at a time by default. With `multipleSlidesVisible`, slides keep their own width (or `slideMaxWidth`) and several share the view. The controls can be the default arrows and counter, dots (`isDotted`), large side arrows on desktop (`asideControls`), or compact arrows in the top-right corner (`controlsTopRight`). `inCircle` scales the selected slide up and fades the others, and `fadeEnabled` cross-fades between slides instead of sliding.
+
+<Story of={KvCarouselStories.MultipleLoanCards} />
+
+<Story of={KvCarouselStories.Dotted} />
+
+<Story of={KvCarouselStories.AsideControls} />
+
+<Story of={KvCarouselStories.ControlsTopRight} />
+
+<Story of={KvCarouselStories.ThreeDimensional} />
+
+<Story of={KvCarouselStories.Fade} />
+
+---
+
+## Usage Information
+
+Use KvCarousel to let people browse a set of related items, such as loan cards, stories or reviews, in limited space, where seeing every item at once isn't essential.
+
+### When to Use
+
+- Browsing a set of similar items like loan cards, stories or reviews
+- Showing more content than fits horizontally, without making the page taller
+- Rotating featured content with autoplay, while people can still pause it or move through it themselves
+- Showing a row of cards that peeks at the next one, to hint that there's more
+
+### When Not to Use
+
+- Content everyone must see: items after the first are easy to miss
+- A small number of items that fit side by side: use a grid instead
+- Comparing items with each other: a table or grid shows them together
+- Step-by-step flows where order and progress matter: use a stepper or separate pages
+
+---
+
+## Behavior
+
+KvCarousel loops by default, so moving past the last slide brings back the first. Arrows are disabled when the carousel can't scroll further (when not looping), the counter shows the current screen, and any click on a control stops autoplay. It emits `change` when the selected slide changes and `interact-carousel` with the interaction type (for example `click-left-arrow`) when someone uses the controls.
+
+### Several Slides at Once
+
+With `multipleSlidesVisible`, each slide keeps its own width, so several show at once. `slidesToScroll="visible"` moves by a full screen of slides per click instead of one, and the counter counts screens rather than slides. With `slideMaxWidth`, slides fill the width until they reach that size.
+
+<Story of={KvCarouselStories.ResponsiveSlides} />
+
+### Horizontal Padding
+
+`horizontalPadding` adds space inside the carousel edges, so the first slide starts inset instead of clipped at the edge. It works with looping: with `{ sm: 2, md: 4 }`, the first card sits 1rem in on small screens and 2rem in from `md` up. With loop on, the previous card shows in the padding only when the padding is wider than the 2rem gap between cards.
+
+<Story of={KvCarouselStories.HorizontalPadding} />
+
+### Without Looping
+
+With `emblaOptions: { loop: false }`, the carousel stops at both ends and the matching arrow is disabled. With padding, the last card ends inside the right padding too.
+
+<Story of={KvCarouselStories.HorizontalPaddingNoLoop} />
+
+### Autoplay
+
+`autoplayOptions` turns on the Embla autoplay plugin (for example `{ playOnInit: true, delay: 3000 }`). Using a control stops it, and the `toggleAutoPlay()` method, called through a template ref, lets people pause and resume it.
+
+<Story of={KvCarouselStories.AutoPlayButton} />
+
+---
+
+## Anatomy
+
+KvCarousel is a `section` that clips its content, holding a row of slides and one set of controls.
+
+- **Root**: a `section` with `aria-label="carousel"` (override it with an `aria-label` attribute) that clips overflowing slides. `horizontalPadding` sets its inner padding.
+- **Slide row**: a flex row with a 2rem gap between slides.
+- **Slides**: one per named slot (`slide1`, `slide2`, …), each a `role="group"` labeled "slide N of M". Full width by default, the slot content's width with `multipleSlidesVisible`, capped by `slideMaxWidth`.
+- **Arrows and counter** (default): previous and next buttons under the slides, at both ends on small screens and centered around a "current/total" counter from `md` up (the counter is hidden below `md`).
+- **Dots** (`isDotted`): one button per screen, with the current one larger and dark.
+- **Side arrows** (`asideControls`): large arrow buttons over gradient overlays on both edges from `lg` up. Below `lg` the default arrows show instead.
+- **Top-right arrows** (`controlsTopRight`): compact white arrow buttons with a shadow above the top-right corner of the slides.
+
+---
+
+## Specs
+
+### Horizontal Padding Scale
+
+`horizontalPadding` uses the spacing scale, the same steps as `tw-px-*`: each step is 0.5rem, so `2` is 1rem and `4` is 2rem. Pass a number for every screen size, or an object with `sm`, `md`, `lg` and `xl` keys. Each value carries up to the next breakpoint that sets one, screens below the first value get no padding, and values that aren't non-negative numbers are ignored. The bottom controls row is inset by the same padding.
+
+<Story of={KvCarouselStories.HorizontalPaddingNoLoop} />
+
+### Control Sizes and Spacing
+
+- Default arrows: 2rem (32px) circles with a 2px border, 2rem below the slides. The counter between them has 1rem of space on each side, growing to 1.5rem at `md` and 2rem at `lg`
+- Dots: 1.5rem (24px) tap areas, 1.5rem below the slides, with dots of 0.75rem (current) and 0.5rem (others)
+- Side arrows: 3rem (48px) circles, shown from `lg` (1024px) up
+- Top-right arrows: 1.75rem (28px) circles, 0.75rem apart
+- Gap between slides: 2rem (spacing step 4)
+
+The default arrows, dots and top-right arrows are smaller than the 44×44px touch target guideline. On touch screens, swiping is the main way to move through slides.
+
+---
+
+## Best Practices
+
+<div style={{display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(280px, 1fr))', gap: '1.5rem', margin: '2rem 0'}}>
+	<div>
+		<div style={{marginBottom: '0.5rem'}}>
+			<img src="KvCarousel/do-inset-cards-with-horizontal-padding.png" alt="" style={{borderRadius: '8px'}} />
+		</div>
+		<div style={{fontWeight: 600, marginBottom: '0.5rem', color: '#2e7d32'}}>✓ Do</div>
+		<p style={{fontSize: '0.875rem', margin: 0}}>Use `horizontalPadding` to keep the first card off the edge of its section. The padding sits inside the carousel, so cards still scroll through it.</p>
+	</div>
+
+	<div>
+		<div style={{marginBottom: '0.5rem'}}>
+			<img src="KvCarousel/dont-butt-cards-against-the-edge.png" alt="" style={{borderRadius: '8px'}} />
+		</div>
+		<div style={{fontWeight: 600, marginBottom: '0.5rem', color: '#c62828'}}>✗ Don't</div>
+		<p style={{fontSize: '0.875rem', margin: 0}}>Don't let cards run flush into the edge of a framed section, or rely on padding around the carousel: the carousel clips at its own edge, so cards get cut off.</p>
+	</div>
+
+	<div>
+		<div style={{marginBottom: '0.5rem'}}>
+			<img src="KvCarousel/do-show-a-peek-of-the-next-card.png" alt="" style={{borderRadius: '8px'}} />
+		</div>
+    	<div style={{fontWeight: 600, marginBottom: '0.5rem', color: '#2e7d32'}}>✓ Do</div>
+    	<p style={{fontSize: '0.875rem', margin: 0}}>Size cards so part of the next one shows. The peek tells people there's more to swipe to.</p>
+  	</div>
+
+	<div>
+		<div style={{marginBottom: '0.5rem'}}>
+			<img src="KvCarousel/dont-fit-cards-exactly.png" alt="" style={{borderRadius: '8px'}} />
+		</div>
+    	<div style={{fontWeight: 600, marginBottom: '0.5rem', color: '#c62828'}}>✗ Don't</div>
+    	<p style={{fontSize: '0.875rem', margin: 0}}>Don't size cards to fill the view exactly. With nothing peeking in, the row looks complete and people miss the rest.</p>
+  	</div>
+</div>
+
+---
+
+## Accessibility
+
+- The root `section` is a landmark labeled "carousel". When a page has more than one carousel, give each its own `aria-label` so screen reader users can tell them apart.
+- Each slide is a `role="group"` labeled "slide N of M", with `aria-current="true"` on the selected slide.
+- Slides outside the view are `inert`, so keyboard focus and screen readers skip content that can't be seen.
+- Every control is a native `button`. Arrow buttons have screen reader text ("Show previous slide", "Show next slide") and dots are labeled "Go to slide N".
+- Arrows are disabled when the carousel can't scroll further in that direction.
+- The default counter has an `aria-label` of "screen N of M".
+- Using a control stops autoplay, and `toggleAutoPlay()` lets you offer a pause button, so moving content can be stopped.
+- The default arrows, dots and top-right arrows are smaller than 44×44px; swiping works on touch screens.
+
+---
+
+## Component Properties + Demo
+
+<Canvas of={KvCarouselStories.Default} />
+<Controls of={KvCarouselStories.Default} />
+
+---
+
+## Code Examples
+
+### Single Slide Carousel
+
+```vue
+<template>
+	<kv-carousel style="max-width: 400px;">
+		<template #slide1>
+			<img src="/images/borrower-1.jpg" alt="Amina in her tailoring shop" class="tw-w-full">
+		</template>
+		<template #slide2>
+			<img src="/images/borrower-2.jpg" alt="Carlos with his coffee harvest" class="tw-w-full">
+		</template>
+		<template #slide3>
+			<img src="/images/borrower-3.jpg" alt="Mai at her market stall" class="tw-w-full">
+		</template>
+	</kv-carousel>
+</template>
+
+<script>
+import { KvCarousel } from '@kiva/kv-components';
+
+export default {
+	components: { KvCarousel },
+};
+</script>
+```
+
+### Cards with Horizontal Padding
+
+```vue
+<template>
+	<kv-carousel
+		:multiple-slides-visible="true"
+		:horizontal-padding="{ sm: 2, md: 4 }"
+		aria-label="Lender reviews"
+	>
+		<template
+			v-for="(review, index) in reviews"
+			:key="review.id"
+			#[`slide${index}`]
+		>
+			<review-card :review="review" style="width: 336px;" />
+		</template>
+	</kv-carousel>
+</template>
+
+<script>
+import { KvCarousel } from '@kiva/kv-components';
+import ReviewCard from './ReviewCard.vue';
+
+export default {
+	components: { KvCarousel, ReviewCard },
+	props: {
+		reviews: { type: Array, required: true },
+	},
+};
+</script>
+```
+
+### Autoplay with a Pause Button
+
+```vue
+<template>
+	<div>
+		<kv-carousel
+			ref="carousel"
+			:embla-options="{ loop: false }"
+			:autoplay-options="{ playOnInit: true, delay: 5000 }"
+			:is-dotted="true"
+			aria-label="Featured stories"
+			@change="onChange"
+			@interact-carousel="onInteract"
+		>
+			<template #slide1>
+				<story-card :story="stories[0]" />
+			</template>
+			<template #slide2>
+				<story-card :story="stories[1]" />
+			</template>
+			<template #slide3>
+				<story-card :story="stories[2]" />
+			</template>
+		</kv-carousel>
+		<kv-button variant="secondary" @click="$refs.carousel.toggleAutoPlay()">
+			Pause or play
+		</kv-button>
+	</div>
+</template>
+
+<script>
+import { KvButton, KvCarousel } from '@kiva/kv-components';
+import StoryCard from './StoryCard.vue';
+
+export default {
+	components: { KvButton, KvCarousel, StoryCard },
+	props: {
+		stories: { type: Array, required: true },
+	},
+	methods: {
+		onChange(currentIndex) {
+			// currentIndex is a Vue ref holding the selected slide's index
+			console.log('slide', currentIndex.value);
+		},
+		onInteract(interactionType) {
+			console.log('interaction', interactionType);
+		},
+	},
+};
+</script>
+```
