@@ -3,6 +3,17 @@
 All notable changes to this project will be documented in this file.
 See [Conventional Commits](https://conventionalcommits.org) for commit guidelines.
 
+# [13.2.0](https://github.com/kiva/kv-ui-elements/compare/@kiva/kv-components@13.1.0...@kiva/kv-components@13.2.0) (2026-11-30)
+
+
+### Features
+
+* **kv-components:** mp-3619 add horizontalPadding prop to KvCarousel ([#948](https://github.com/kiva/kv-ui-elements/issues/948)) ([0513194](https://github.com/kiva/kv-ui-elements/commit/0513194849a25da283ed70f4842c320f95565760))
+
+
+
+
+
 # [13.1.0](https://github.com/kiva/kv-ui-elements/compare/@kiva/kv-components@13.0.0...@kiva/kv-components@13.1.0) (2026-11-25)
 
 
