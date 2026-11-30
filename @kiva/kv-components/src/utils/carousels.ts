@@ -6,6 +6,7 @@ import {
 	ref,
 	toRefs,
 	nextTick,
+	watch,
 } from 'vue';
 import EmblaCarousel from 'embla-carousel';
 import Autoplay from 'embla-carousel-autoplay';
@@ -149,15 +150,30 @@ export function carouselUtil(props, { emit, slots }, extraEmblaOptions) {
 		return options;
 	});
 
+	const resolvedEmblaOptions = computed(() => ({
+		loop: true,
+		containScroll: 'trimSnaps',
+		inViewThreshold: 0.9,
+		align: 'start',
+		...extraEmblaOptions,
+		...emblaOptions.value,
+	}));
+	// embla drops loop on its own when there are too few slides to wrap
+	const isEngineLooping = ref(true);
+	const syncEngineLoop = () => {
+		isEngineLooping.value = embla.value?.internalEngine()?.options?.loop ?? true;
+	};
+	const isLooping = computed(() => !!resolvedEmblaOptions.value.loop && isEngineLooping.value);
+	// isLooping toggles a slide margin that embla has to re-measure
+	watch(isLooping, async () => {
+		await nextTick();
+		if (embla.value) reInit();
+	});
+
 	onMounted(async () => {
-		embla.value = EmblaCarousel(rootEl.value, {
-			loop: true,
-			containScroll: 'trimSnaps',
-			inViewThreshold: 0.9,
-			align: 'start',
-			...extraEmblaOptions,
-			...emblaOptions.value,
-		}, combinedPluginOptions.value);
+		embla.value = EmblaCarousel(rootEl.value, resolvedEmblaOptions.value, combinedPluginOptions.value);
+		syncEngineLoop();
+		embla.value.on('reInit', syncEngineLoop);
 
 		if (slidesToScroll.value === 'visible') {
 			reInitVisible();
@@ -226,6 +242,7 @@ export function carouselUtil(props, { emit, slots }, extraEmblaOptions) {
 	});
 
 	onUnmounted(async () => {
+		embla?.value?.off('reInit', syncEngineLoop);
 		embla?.value?.off('select');
 		embla?.value?.off('slidesInView');
 		embla?.value?.off('autoplay:play');
@@ -247,6 +264,7 @@ export function carouselUtil(props, { emit, slots }, extraEmblaOptions) {
 		reInit,
 		reInitVisible,
 		isAutoplaying,
+		isLooping,
 		isSlideInert,
 		slideIndicatorListLength,
 		toggleAutoPlay,
