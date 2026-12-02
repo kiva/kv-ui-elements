@@ -102,14 +102,28 @@ export default {
 			},
 		},
 		/**
-		 * Maximum number of visible segments before remaining items collapse into "Other".
+		 * Maximum number of legend rows. Items past it collapse into the legend's "Other" pill or
+		 * "+N more" link. The donut draws at least this many slices.
 		 */
 		shownSegments: {
 			control: { type: 'number', min: 1, max: 20 },
-			description: 'Maximum number of visible segments before remaining items collapse into "Other".',
+			description: 'Maximum number of legend rows. Items past it collapse into the legend\'s "Other" pill or '
+				+ '"+N more" link. The donut draws at least this many slices.',
 			table: {
 				type: { summary: 'number' },
 				defaultValue: { summary: '5' },
+			},
+		},
+		/**
+		 * Most slices the donut draws before the rest merge into one gray "Other" slice.
+		 */
+		maxChartSegments: {
+			control: { type: 'number', min: 1, max: 20 },
+			description: 'Most slices the donut draws before the rest merge into one gray "Other" slice. '
+				+ 'Defaults to `shownSegments` and is never lower.',
+			table: {
+				type: { summary: 'number' },
+				defaultValue: { summary: 'shownSegments' },
 			},
 		},
 		/**
@@ -224,6 +238,7 @@ export const Default = {
 		unit: 'percent',
 		loading: false,
 		shownSegments: 5,
+		maxChartSegments: undefined,
 		strokeWidth: 56,
 		segmentGap: 2,
 		initialDelay: 1000,
@@ -685,6 +700,38 @@ export const MoreLink = {
 				<div style="width: 380px;">
 					<KvPieChartV2 :values="manyValues" layout="two-column" unit="count" more-link-label="See {count} more" />
 					<p class="tw-text-small tw-mt-2 tw-text-center tw-text-secondary">two-column, count, custom copy</p>
+				</div>
+			</div>
+		`,
+	}),
+};
+
+/**
+ * More Slices Than Rows - maxChartSegments lets the donut draw more colored slices than the
+ * legend has rows. Items past it merge into the gray slice; the legend's "Other" still covers
+ * every item past shownSegments.
+ */
+export const MoreSlicesThanRows = {
+	render: () => ({
+		components: { KvPieChartV2 },
+		setup() {
+			return { manyValues };
+		},
+		template: `
+			<div class="tw-flex tw-items-start tw-gap-6 tw-flex-wrap tw-p-6 tw-bg-gray-50 tw-rounded-md">
+				<div style="width: 262px;">
+					<KvPieChartV2 :values="manyValues" :shown-segments="5" :max-chart-segments="8" />
+					<p class="tw-text-small tw-mt-2 tw-text-center tw-text-secondary">stacked, "Other" pill</p>
+				</div>
+				<div style="width: 380px;">
+					<KvPieChartV2
+						:values="manyValues"
+						:shown-segments="5"
+						:max-chart-segments="8"
+						layout="two-column"
+						more-link-label="+{count} more"
+					/>
+					<p class="tw-text-small tw-mt-2 tw-text-center tw-text-secondary">two-column, more link</p>
 				</div>
 			</div>
 		`,

@@ -34,7 +34,8 @@ The component exposes several axes of customization:
 - **Unit Format**: Display legend values as `percent`, `amount` (with `$` prefix), or raw `count`
 - **Ring Thickness**: `strokeWidth` controls how thick the donut ring is; the radius shrinks as it grows so the outer edge always fits the viewBox
 - **Segment Gap**: `segmentGap` adds visual breathing room between adjacent segments
-- **Segment Cap**: `shownSegments` caps the number of distinct segments before the rest collapse into "Other"
+- **Segment Cap**: `shownSegments` caps the legend rows; the rest collapse into an "Other" pill or "+N more" link
+- **Chart Segments**: `maxChartSegments` lets the donut draw more colored slices than the legend has rows
 - **Custom Colors**: Each item can override its assigned palette color via an optional `color` field
 - **Animation Timing**: `initialDelay` postpones the entrance animation; `growDuration` sets how fast each segment draws — and the stagger and count-up, kept in sync; `animateOut` reverses it
 - **Layout**: `layout="two-column"` puts the legend beside the chart as plain rows instead of pills under it
@@ -79,6 +80,10 @@ When `loading` is true, the chart renders a neutral gray skeleton ring in place 
 When the number of items exceeds `shownSegments`, all overflow items are merged into a single gray "Other" segment in the ring and a corresponding "Other" pill in the legend. Clicking the pill opens a lightbox showing **every** item — both visible and collapsed — sorted in descending order with their assigned colors. This lets consumers scan the long tail without inflating the chart itself.
 
 <Story of={KvPieChartV2Stories.DataDensity} />
+
+`maxChartSegments` raises the number of colored slices without adding legend rows. Items past `maxChartSegments` (which defaults to `shownSegments`) merge into the gray slice, while the legend's "Other" pill still totals every item past `shownSegments`.
+
+<Story of={KvPieChartV2Stories.MoreSlicesThanRows} />
 
 ### Two-Column Layout
 

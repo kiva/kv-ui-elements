@@ -319,11 +319,20 @@ export default {
 			default: false,
 		},
 		/**
-		 * Maximum number of visible segments before remaining items collapse into "Other".
+		 * Maximum number of legend rows. Items past it collapse into the legend's "Other" pill or
+		 * "+N more" link. The donut draws at least this many slices.
 		 */
 		shownSegments: {
 			type: Number,
 			default: 5,
+		},
+		/**
+		 * Most slices the donut draws before the rest merge into one gray "Other" slice.
+		 * Defaults to `shownSegments` and is never lower.
+		 */
+		maxChartSegments: {
+			type: Number,
+			default: undefined,
 		},
 		/**
 		 * Donut ring thickness in SVG user units (viewBox is 262x262). The radius
@@ -407,6 +416,7 @@ export default {
 			unit,
 			loading,
 			shownSegments,
+			maxChartSegments,
 			strokeWidth,
 			segmentGap,
 			initialDelay,
@@ -442,7 +452,10 @@ export default {
 
 		const hasData = computed(() => values.value.length > 0);
 
-		const chartCount = computed(() => shownSegments.value);
+		const chartCount = computed(() => Math.max(
+			maxChartSegments.value ?? shownSegments.value,
+			shownSegments.value,
+		));
 
 		const chartItems = computed(() => sortedValues.value.slice(0, chartCount.value));
 
