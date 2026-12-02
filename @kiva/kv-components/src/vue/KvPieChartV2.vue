@@ -452,10 +452,7 @@ export default {
 
 		const hasData = computed(() => values.value.length > 0);
 
-		const chartCount = computed(() => Math.max(
-			maxChartSegments.value ?? shownSegments.value,
-			shownSegments.value,
-		));
+		const chartCount = computed(() => Math.max(maxChartSegments.value || 0, shownSegments.value));
 
 		const chartItems = computed(() => sortedValues.value.slice(0, chartCount.value));
 
@@ -544,7 +541,7 @@ export default {
 			return {
 				value: otherTotal.value,
 				percent: otherPercent.value,
-				delay: initialDelay.value + shownSegments.value * growDuration.value,
+				delay: initialDelay.value + legendSegments.value.length * growDuration.value,
 				isVisible: animatedIn.value && !animateOut.value,
 			};
 		});

@@ -438,8 +438,25 @@ describe('KvPieChartV2', () => {
 			expect(pillDot(container).style.transitionDelay).toBe('500ms');
 			await jest.advanceTimersByTimeAsync(480);
 			expect(pillValue(container)).toBe('0%');
-			await jest.runAllTimersAsync();
+			await jest.advanceTimersByTimeAsync(220);
 			expect(pillValue(container)).toBe('17%');
+		});
+
+		it('treats a NaN maxChartSegments as unset', () => {
+			const { container } = render(KvPieChartV2, { props: { values: tenValues, maxChartSegments: NaN } });
+			expect(strokes(container)).toEqual([...CHART_COLORS.slice(0, 5), GRAY]);
+			expect(rowLabels(container)).toHaveLength(5);
+		});
+
+		it('delays the Other entry by the legend rows drawn when shownSegments is fractional', () => {
+			const { container } = render(KvPieChartV2, {
+				props: {
+					values: tenValues, shownSegments: 4.5, initialDelay: 0, growDuration: 100,
+				},
+			});
+			const all = circles(container);
+			expect(all[all.length - 1].style.transitionDelay).toBe('400ms');
+			expect(pillDot(container).style.transitionDelay).toBe('400ms');
 		});
 
 		it('fills the Other pill when no gray slice is drawn', async () => {
