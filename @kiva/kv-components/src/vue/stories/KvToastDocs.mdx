@@ -1,0 +1,213 @@
+import { Canvas, Meta, Story, Controls } from '@storybook/addon-docs/blocks';
+import * as KvToastStories from './KvToast.stories.js';
+
+<Meta title="Interface Elements/KvToast" component={KvToastStories.Component} />
+
+# KvToast
+
+A temporary notice that gives the user short, non-blocking feedback about something that just happened.
+
+## Component Overview
+
+Toasts don't block the page, and they close on their own. The message type sets the color and icon of the toast.
+
+<Story of={KvToastStories.ComponentOverview} />
+
+## Table of Contents
+
+- [Variations](#variations)
+- [Usage Information](#usage-information)
+- [Behavior](#behavior)
+- [Anatomy](#anatomy)
+- [Specs](#specs)
+- [Best Practices](#best-practices)
+- [Accessibility](#accessibility)
+- [Component Properties + Demo](#component-properties)
+- [Code Examples](#code-examples)
+
+---
+
+## Variations
+
+KvToast supports four message types — `confirmation`, `warning`, `error`, and `kiva-logo` — set by the second argument of `show()`. The `toastIcon` slot replaces the type's icon, and the `toastContent` slot replaces the message with custom markup.
+
+<Story of={KvToastStories.AllVariations} />
+
+## Usage Information
+
+Use a toast to confirm an action or to flag something the user may want to check, without stopping what they are doing. Each toast holds one short message, and the app shows one toast at a time.
+
+### When to Use
+
+- To confirm that an action worked, such as adding a loan to the basket
+- To warn about something the user may want to check, without blocking them
+- To report a failed action that the user can try again
+- For a short, timely message about the current page
+
+### When Not to Use
+
+- For errors the user must fix to continue, such as form validation (show them next to the field)
+- For critical information the user must not miss, since the toast closes on its own
+- For long content or more than one action (use a lightbox or a section of the page)
+- For several messages at once (KvToast has no queue, so show them one at a time)
+
+---
+
+## Behavior
+
+Call `show(message, type, persist, hideDelay)` on a ref to open the toast, and `close()` to close it. The toast emits `close` when the user clicks the close button, when it times out, and when `close()` is called.
+
+### Auto-Close
+
+By default, a toast closes after 100ms per character of its text, with a minimum of 5 seconds. HTML tags are not counted. Pass `hideDelay` in milliseconds to set the time yourself.
+
+<Story of={KvToastStories.hideDelay} />
+
+### Persistent Toasts
+
+Pass `persist` as `true` to keep the toast open until the user clicks the close button or the app calls `close()`.
+
+<Story of={KvToastStories.persist} />
+
+## Anatomy
+
+The toast consists of four parts:
+
+- **Container**: Rounded box with a light background and a shadow
+- **Icon column**: Colored by the message type, with the type's icon. The `toastIcon` slot replaces the icon, and the column grows to fit it
+- **Message**: The HTML string passed to `show()`. It is rendered as HTML, so pass only trusted or sanitized markup. The `toastContent` slot replaces it with custom markup
+- **Close button**: Closes the toast and emits `close`
+
+---
+
+## Specs
+
+### Width
+
+KvToast does not position itself; wrap it in a fixed container, such as one pinned to the top of the viewport. The toast fills the page container on small screens. From the `md` breakpoint up, it fits its message, at least half and at most the full width of the page container. Short messages are centered, and long ones wrap.
+
+<Story of={KvToastStories.withLongTextAndHtml} />
+
+### Sizes and Colors
+
+- **Container**: 16px corner radius, light background, and a shadow (`tw-rounded tw-bg-secondary tw-shadow`)
+- **Icon column**: At least 40px wide (`tw-min-w-5`), and grows to fit a custom icon
+- **Type icon**: 20px (`tw-w-2.5 tw-h-2.5`); the Kiva logo is 16 × 24px
+- **Message**: 8px horizontal and 16px vertical padding (`tw-px-1 tw-py-2`)
+- **Close button**: 40px wide (`tw-w-5`), with a 20px icon
+
+The message type sets the icon column's color and icon:
+
+- **`confirmation`** (default): `tw-bg-brand tw-text-white`, check circle icon
+- **`warning`**: `tw-bg-caution tw-text-primary`, alert icon
+- **`error`**: `tw-bg-danger tw-text-primary-inverse`, alert circle icon
+- **`kiva-logo`**: `tw-bg-brand tw-text-white`, Kiva logo
+
+---
+
+## Best Practices
+
+<div style={{display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(280px, 1fr))', gap: '1.5rem', margin: '2rem 0'}}>
+	<div>
+		<div style={{fontWeight: 600, marginBottom: '0.5rem', color: '#2e7d32'}}>✓ Do</div>
+		<p style={{fontSize: '0.875rem', margin: 0}}>Use one or two short sentences that say what happened — "Successfully added to basket!"</p>
+	</div>
+
+	<div>
+		<div style={{fontWeight: 600, marginBottom: '0.5rem', color: '#c62828'}}>✗ Don't</div>
+		<p style={{fontSize: '0.875rem', margin: 0}}>Don't put critical information or the only way to finish a task in a toast. It closes on its own, and the user may miss it.</p>
+	</div>
+
+	<div>
+    	<div style={{fontWeight: 600, marginBottom: '0.5rem', color: '#2e7d32'}}>✓ Do</div>
+    	<p style={{fontSize: '0.875rem', margin: 0}}>Use `confirmation` for success, `warning` for something to check, and `error` for a failure.</p>
+  	</div>
+
+	<div>
+    	<div style={{fontWeight: 600, marginBottom: '0.5rem', color: '#c62828'}}>✗ Don't</div>
+    	<p style={{fontSize: '0.875rem', margin: 0}}>Don't rely on the color or icon alone to carry the meaning. The message must make sense on its own.</p>
+  	</div>
+</div>
+
+---
+
+## Accessibility
+
+- The toast is wrapped in an element with `role="alert"` and `aria-live="polite"`, so screen readers announce the message when it appears
+- Keep `<kv-toast>` mounted and open it with `show()`, rather than adding it with `v-if`, so the announcement is made
+- The close button has the screen reader label "Close notification"
+- Use `persist` when the message has a link or button, so keyboard and screen reader users have time to reach it
+- The type icon is decorative; the message must say what happened on its own
+
+---
+
+## Component Properties + Demo
+
+<Canvas of={KvToastStories.Default} />
+<Controls of={KvToastStories.Default} />
+
+---
+
+## Code Examples
+
+### Basic Toast
+
+```vue
+<template>
+  <kv-button @click="addToBasket">Add to basket</kv-button>
+  <kv-toast ref="toast" />
+</template>
+
+<script setup>
+import { ref } from 'vue';
+
+const toast = ref(null);
+
+const addToBasket = () => {
+  toast.value.show('Successfully added to basket!', 'confirmation');
+};
+</script>
+```
+
+### Persistent Error Toast
+
+```vue
+<template>
+  <kv-toast ref="toast" />
+</template>
+
+<script setup>
+import { ref } from 'vue';
+
+const toast = ref(null);
+
+const showError = () => {
+  toast.value.show('We couldn’t add this loan to your basket. Please try again.', 'error', true);
+};
+</script>
+```
+
+### Toast with a Custom Icon
+
+```vue
+<kv-toast ref="toast">
+  <template #toastIcon>
+    <span class="tw-flex tw-items-center tw-justify-center tw-mx-2 tw-w-4 tw-h-4 tw-rounded-full tw-bg-white tw-text-action">
+      <kv-material-icon class="tw-w-2.5 tw-h-2.5" :icon="mdiFlagVariant" />
+    </span>
+  </template>
+</kv-toast>
+```
+
+### Toast with Custom Content
+
+```vue
+<kv-toast ref="toast">
+  <template #toastContent>
+    <div>
+      Welcome to Lending home!
+      <button class="tw-text-action" @click="openDetails">Read more here</button>
+    </div>
+  </template>
+</kv-toast>
+```
