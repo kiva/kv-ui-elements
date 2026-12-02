@@ -1,4 +1,6 @@
+import { mdiFlagVariant } from '@mdi/js';
 import KvButton from '../KvButton.vue';
+import KvMaterialIcon from '../KvMaterialIcon.vue';
 import KvToast from '../KvToast.vue';
 
 export default {
@@ -37,7 +39,7 @@ const Template = (templateArgs, {
 	setup() { return { args: { ...templateArgs } }; },
 	template: `
 		<div>
-			<kv-button @click="showToast(message, args.type, persist, hideDelay)">Show Toast</kv-button>
+			<kv-button @click="showToast(args.message, args.type, args.persist, args.hideDelay)">Show Toast</kv-button>
 
 			<!-- div below is a kludge for storybook docs -->
 			<div class="tw-fixed tw-z-toast tw-inset-0 tw-pointer-events-none">
@@ -84,7 +86,7 @@ const KivaLogoTemplate = (templateArgs, {
 	setup() { return { args: { ...templateArgs } }; },
 	template: `
 		<div>
-			<kv-button @click="showToast(message, args.type, persist)">Show Toast</kv-button>
+			<kv-button @click="showToast(args.message, args.type, args.persist)">Show Toast</kv-button>
 
 			<!-- div below is a kludge for storybook docs -->
 			<div class="tw-fixed tw-z-toast tw-inset-0 tw-pointer-events-none">
@@ -109,3 +111,48 @@ const KivaLogoTemplate = (templateArgs, {
 });
 export const typeKivaLogo = KivaLogoTemplate.bind({});
 typeKivaLogo.args = { type: 'kiva-logo', message: '' };
+
+const CustomIconTemplate = (templateArgs, {
+	argTypes,
+}) => ({
+	props: Object.keys(argTypes),
+	components: {
+		KvToast,
+		KvButton,
+		KvMaterialIcon,
+	},
+	setup() { return { args: { ...templateArgs }, mdiFlagVariant }; },
+	template: `
+		<div>
+			<kv-button @click="showToast(args.message, args.type, args.persist)">Show Toast</kv-button>
+
+			<!-- div below is a kludge for storybook docs -->
+			<div class="tw-fixed tw-z-toast tw-inset-0 tw-pointer-events-none">
+				<div class="tw-fixed tw-left-0 tw-right-0 tw-top-2 tw-pointer-events-auto">
+					<kv-toast ref="toastRef" @close="onClose">
+						<template #toastIcon>
+							<span
+								class="tw-flex tw-items-center tw-justify-center tw-mx-2
+									tw-w-4 tw-h-4 tw-rounded-full tw-bg-white tw-text-action"
+							>
+								<kv-material-icon class="tw-w-2.5 tw-h-2.5" :icon="mdiFlagVariant" />
+							</span>
+						</template>
+					</kv-toast>
+				</div>
+			</div>
+		</div>`,
+	methods: {
+		showToast(messageInput, type, persistInput) {
+			this.$refs.toastRef.show(messageInput, type, persistInput);
+		},
+		onClose() {
+		},
+	},
+});
+export const customIcon = CustomIconTemplate.bind({});
+customIcon.args = {
+	type: 'confirmation',
+	message: '<strong class="tw-block tw-mb-0.5">It’s time for a new goal!</strong>'
+		+ 'Your 2026 goal is complete. Set one for 2027 to keep your impact growing.',
+};
