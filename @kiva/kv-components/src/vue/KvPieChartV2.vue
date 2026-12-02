@@ -672,13 +672,14 @@ export default {
 		// Trigger animation on mount or when loading completes.
 		// Double rAF ensures the browser paints the initial state (segments
 		// hidden) before flipping `animatedIn`, so the CSS transition fires.
+		const animateInRafs: number[] = [];
 		const triggerAnimateIn = () => {
-			requestAnimationFrame(() => {
-				requestAnimationFrame(() => {
+			animateInRafs.push(requestAnimationFrame(() => {
+				animateInRafs.push(requestAnimationFrame(() => {
 					animatedIn.value = true;
 					startCountUps(false);
-				});
-			});
+				}));
+			}));
 		};
 
 		onMounted(() => {
@@ -701,6 +702,7 @@ export default {
 		});
 
 		onUnmounted(() => {
+			animateInRafs.forEach(cancelAnimationFrame);
 			countUpTimers.forEach(clearTimeout);
 			countUpRafs.forEach(cancelAnimationFrame);
 		});

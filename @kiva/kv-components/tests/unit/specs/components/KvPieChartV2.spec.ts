@@ -326,4 +326,20 @@ describe('KvPieChartV2', () => {
 			expect(queryByRole('button')).toBeNull();
 		});
 	});
+
+	describe('unmount', () => {
+		beforeEach(() => {
+			jest.useFakeTimers();
+		});
+
+		afterEach(() => {
+			jest.useRealTimers();
+		});
+
+		it('leaves no animation scheduled', () => {
+			const { unmount } = render(KvPieChartV2, { props: { values: defaultValues } });
+			unmount();
+			expect(jest.getTimerCount()).toBe(0);
+		});
+	});
 });
