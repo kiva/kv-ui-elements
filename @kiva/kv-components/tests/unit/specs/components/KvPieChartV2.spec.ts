@@ -1,5 +1,6 @@
 import { render, fireEvent } from '@testing-library/vue';
 import KvPieChartV2 from '#components/KvPieChartV2.vue';
+import { CHART_COLORS } from '#utils/chartColors';
 
 const defaultValues = [
 	{ label: 'Agriculture', value: 28 },
@@ -324,6 +325,182 @@ describe('KvPieChartV2', () => {
 				},
 			});
 			expect(queryByRole('button')).toBeNull();
+		});
+	});
+
+	describe('unmount', () => {
+		beforeEach(() => {
+			jest.useFakeTimers();
+		});
+
+		afterEach(() => {
+			jest.useRealTimers();
+		});
+
+		it('leaves no animation scheduled', () => {
+			const { unmount } = render(KvPieChartV2, { props: { values: defaultValues } });
+			unmount();
+			expect(jest.getTimerCount()).toBe(0);
+		});
+	});
+
+	describe('maxChartSegments', () => {
+		const tenValues = [
+			{ label: 'Agriculture', value: 30 },
+			{ label: 'Food', value: 20 },
+			{ label: 'Retail', value: 15 },
+			{ label: 'Services', value: 10 },
+			{ label: 'Education', value: 8 },
+			{ label: 'Health', value: 6 },
+			{ label: 'Housing', value: 4 },
+			{ label: 'Arts', value: 3 },
+			{ label: 'Transportation', value: 2 },
+			{ label: 'Clothing', value: 2 },
+		];
+		const GRAY = '#C4C4C4';
+		const DEFAULT_RADIUS = 103;
+
+		const circles = (c: Element) => [...c.querySelectorAll<SVGElement>('.segment-circle')];
+		const strokes = (c: Element) => circles(c).map((el) => el.getAttribute('stroke'));
+		const rowLabels = (c: Element) => [...c.querySelectorAll('div.legend-item')]
+			.map((el) => el.querySelector('span.tw-truncate')?.textContent?.trim());
+		const pill = (c: Element) => c.querySelector('button.legend-item') as HTMLElement;
+		const pillValue = (c: Element) => pill(c).querySelector('.legend-value')?.textContent?.trim();
+		const pillDot = (c: Element) => pill(c).querySelector('.legend-dot') as HTMLElement;
+		const rgb = (hex: string) => `rgb(${[1, 3, 5].map((i) => parseInt(hex.slice(i, i + 2), 16)).join(', ')})`;
+
+		beforeEach(() => {
+			jest.useFakeTimers();
+		});
+
+		afterEach(() => {
+			jest.useRealTimers();
+		});
+
+		it('draws that many colored slices, then one gray slice', () => {
+			const { container } = render(KvPieChartV2, { props: { values: tenValues, maxChartSegments: 8 } });
+			expect(strokes(container)).toEqual([...CHART_COLORS.slice(0, 8), GRAY]);
+		});
+
+		it('sizes the gray slice from the items past the cap', () => {
+			const { container } = render(KvPieChartV2, { props: { values: tenValues, maxChartSegments: 8 } });
+			const all = circles(container);
+			const gray = all[all.length - 1];
+			const dash = parseFloat(gray.getAttribute('stroke-dasharray') ?? '');
+			const angle = parseFloat(gray.getAttribute('transform')?.match(/rotate\(([-\d.]+)/)?.[1] ?? '');
+			expect(dash).toBeCloseTo(0.04 * 2 * Math.PI * DEFAULT_RADIUS - 2, 5);
+			expect(angle).toBeCloseTo(0.96 * 360 - 90, 5);
+		});
+
+		it('keeps shownSegments legend rows', () => {
+			const { container } = render(KvPieChartV2, { props: { values: tenValues, maxChartSegments: 8 } });
+			expect(rowLabels(container)).toEqual(['Agriculture', 'Food', 'Retail', 'Services', 'Education']);
+		});
+
+		it('draws no gray slice when every item fits', () => {
+			const { container } = render(KvPieChartV2, { props: { values: tenValues, maxChartSegments: 14 } });
+			expect(strokes(container)).toEqual(CHART_COLORS.slice(0, 10));
+			expect(pill(container).textContent).toContain('Other');
+		});
+
+		it.each([3, 0])('never draws fewer slices than legend rows (maxChartSegments %i)', (max) => {
+			const { container } = render(KvPieChartV2, { props: { values: tenValues, maxChartSegments: max } });
+			expect(strokes(container)).toEqual([...CHART_COLORS.slice(0, 5), GRAY]);
+		});
+
+		it.each([
+			['percent', '17%'],
+			['amount', '$17'],
+			['count', '17'],
+		])('totals every item past shownSegments in the Other pill (%s)', async (unit, expected) => {
+			const { container } = render(KvPieChartV2, { props: { values: tenValues, unit, maxChartSegments: 8 } });
+			await jest.runAllTimersAsync();
+			expect(pillValue(container)).toBe(expected);
+		});
+
+		it('counts every item past shownSegments in the more link', () => {
+			const { getByRole } = render(KvPieChartV2, {
+				props: { values: tenValues, maxChartSegments: 8, moreLinkLabel: '+{count} more' },
+			});
+			getByRole('button', { name: '+5 more' });
+		});
+
+		it('starts the Other count-up with the first slice past the legend', async () => {
+			const { container } = render(KvPieChartV2, {
+				props: {
+					values: tenValues, maxChartSegments: 8, initialDelay: 0, growDuration: 100,
+				},
+			});
+			const all = circles(container);
+			expect(all).toHaveLength(9);
+			expect(all[5].style.transitionDelay).toBe('500ms');
+			expect(all[8].style.transitionDelay).toBe('800ms');
+			expect(pillDot(container).style.transitionDelay).toBe('500ms');
+			await jest.advanceTimersByTimeAsync(480);
+			expect(pillValue(container)).toBe('0%');
+			await jest.advanceTimersByTimeAsync(220);
+			expect(pillValue(container)).toBe('17%');
+		});
+
+		it('treats a NaN maxChartSegments as unset', () => {
+			const { container } = render(KvPieChartV2, { props: { values: tenValues, maxChartSegments: NaN } });
+			expect(strokes(container)).toEqual([...CHART_COLORS.slice(0, 5), GRAY]);
+			expect(rowLabels(container)).toHaveLength(5);
+		});
+
+		it('delays the Other entry by the legend rows drawn when shownSegments is fractional', () => {
+			const { container } = render(KvPieChartV2, {
+				props: {
+					values: tenValues, shownSegments: 4.5, initialDelay: 0, growDuration: 100,
+				},
+			});
+			const all = circles(container);
+			expect(all[all.length - 1].style.transitionDelay).toBe('400ms');
+			expect(pillDot(container).style.transitionDelay).toBe('400ms');
+		});
+
+		it('fills the Other pill when no gray slice is drawn', async () => {
+			const { container } = render(KvPieChartV2, { props: { values: tenValues, maxChartSegments: 14 } });
+			await jest.runAllTimersAsync();
+			expect(strokes(container)).not.toContain(GRAY);
+			expect(pillDot(container).style.backgroundColor).toBe('rgb(196, 196, 196)');
+			expect(pillValue(container)).toBe('17%');
+		});
+
+		it('matches lightbox dot colors to the donut', async () => {
+			const { container, getByRole } = render(KvPieChartV2, { props: { values: tenValues, maxChartSegments: 8 } });
+			await fireEvent.click(pill(container));
+			const dots = [...getByRole('dialog').querySelectorAll<HTMLElement>('span.tw-w-1.tw-h-1.tw-rounded-full')]
+				.slice(0, 8)
+				.map((dot) => dot.style.backgroundColor);
+			expect(dots).toEqual(strokes(container).slice(0, 8).map((stroke) => rgb(stroke as string)));
+		});
+
+		it('sweeps extra slices out with the rest', async () => {
+			const { container, rerender } = render(KvPieChartV2, { props: { values: tenValues, maxChartSegments: 8 } });
+			await jest.runAllTimersAsync();
+			await rerender({ animateOut: true });
+			await jest.runAllTimersAsync();
+			const offsets = circles(container).map((el) => parseFloat(el.style.strokeDashoffset));
+			expect(offsets).toHaveLength(9);
+			offsets.forEach((offset) => expect(offset).toBeGreaterThan(0));
+			expect(pillValue(container)).toBe('0%');
+		});
+
+		it('animates in when loading finishes', async () => {
+			const { container, rerender } = render(KvPieChartV2, {
+				props: { values: tenValues, maxChartSegments: 8, loading: true },
+			});
+			await rerender({ loading: false });
+			await jest.runAllTimersAsync();
+			expect(circles(container)).toHaveLength(9);
+			expect(pillValue(container)).toBe('17%');
+		});
+
+		it('uses custom colors on extra slices', () => {
+			const values = tenValues.map((item) => (item.label === 'Housing' ? { ...item, color: '#123456' } : item));
+			const { container } = render(KvPieChartV2, { props: { values, maxChartSegments: 8 } });
+			expect(strokes(container)[6]).toBe('#123456');
 		});
 	});
 });
