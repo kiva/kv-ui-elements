@@ -3,6 +3,24 @@
 All notable changes to this project will be documented in this file.
 See [Conventional Commits](https://conventionalcommits.org) for commit guidelines.
 
+# [13.3.0](https://github.com/kiva/kv-ui-elements/compare/@kiva/kv-components@13.2.0...@kiva/kv-components@13.3.0) (2026-12-02)
+
+
+### Bug Fixes
+
+* **KvPieChartV2:** cancel the pending animate-in frame on unmount (CIT-5863) ([f689aea](https://github.com/kiva/kv-ui-elements/commit/f689aeab12b8abe45a1ec1426b504e63a77b7813))
+* **KvPieChartV2:** handle a NaN cap and fractional shownSegments (CIT-5863) ([a211221](https://github.com/kiva/kv-ui-elements/commit/a211221cd82c6909319a2809b9592d73494addf0))
+
+
+### Features
+
+* **KvPieChartV2:** add maxChartSegments prop (CIT-5863) ([4cdc6dd](https://github.com/kiva/kv-ui-elements/commit/4cdc6dd69c593fe48fd02ed4bfb126d1a5e60462))
+* **mp-3337:** add toastIcon slot to KvToast ([#949](https://github.com/kiva/kv-ui-elements/issues/949)) ([7fb839c](https://github.com/kiva/kv-ui-elements/commit/7fb839cc0f51b4b7c238d8d350e9fab54682c444))
+
+
+
+
+
 # [13.2.0](https://github.com/kiva/kv-ui-elements/compare/@kiva/kv-components@13.1.0...@kiva/kv-components@13.2.0) (2026-11-30)
 
 
