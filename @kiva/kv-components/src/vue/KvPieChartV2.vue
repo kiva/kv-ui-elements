@@ -29,7 +29,7 @@
 
 				<!-- Colored segments -->
 				<circle
-					v-for="segment in visibleSegments"
+					v-for="segment in chartSegments"
 					:key="segment.label"
 					:cx="CX"
 					:cy="CY"
@@ -87,7 +87,7 @@
 			>
 				<!-- Visible segment pills -->
 				<div
-					v-for="(segment, index) in visibleSegments"
+					v-for="(segment, index) in legendSegments"
 					:key="segment.label"
 					class="legend-item tw-flex tw-gap-0.5 tw-items-center"
 					:class="{ 'tw-bg-gray-100 tw-px-1 tw-py-0.5 tw-rounded-xs': !isTwoColumn }"
@@ -118,7 +118,7 @@
 						:class="isTwoColumn ? 'tw-text-left' : 'tw-text-right'"
 						:style="{ minWidth: valueMinWidth }"
 					>
-						{{ formatDisplayValue(index) }}
+						{{ formatDisplayValue(rowDisplayValues[index] ?? 0) }}
 					</span>
 				</div>
 
@@ -153,8 +153,8 @@
 						<span
 							class="tw-shrink-0 tw-w-1 tw-h-1 tw-rounded-full legend-dot"
 							:style="{
-								backgroundColor: otherSegment?.isVisible ? '#C4C4C4' : '#d1d5db',
-								transitionDelay: `${otherSegment?.delay ?? 0}ms`,
+								backgroundColor: legendOther?.isVisible ? '#C4C4C4' : '#d1d5db',
+								transitionDelay: `${legendOther?.delay ?? 0}ms`,
 							}"
 						></span>
 						<span class="tw-font-medium tw-text-small tw-text-primary tw-whitespace-nowrap">
@@ -170,7 +170,7 @@
 						:class="isTwoColumn ? 'tw-text-left' : 'tw-text-right'"
 						:style="{ minWidth: valueMinWidth }"
 					>
-						{{ formatOtherDisplayValue() }}
+						{{ formatDisplayValue(otherDisplayValue) }}
 					</span>
 				</button>
 			</div>
@@ -275,15 +275,18 @@ const SPACING_STEP_REM = 0.5;
 //   3. the CSS segment-draw transition — bound via the --segment-grow-duration custom
 //      property set on the root element (see the template + style block below).
 
-interface ComputedSegment {
-	label: string;
+interface CountUpEntry {
 	value: number;
 	percent: number;
+	delay: number;
+	isVisible: boolean;
+}
+
+interface ComputedSegment extends CountUpEntry {
+	label: string;
 	color: string;
 	dashLength: number;
 	startDeg: number;
-	delay: number;
-	isVisible: boolean;
 }
 
 export default {
@@ -439,10 +442,11 @@ export default {
 
 		const hasData = computed(() => values.value.length > 0);
 
-		// Top N items shown as individual segments
-		const topItems = computed(() => {
-			return sortedValues.value.slice(0, shownSegments.value);
-		});
+		const chartCount = computed(() => shownSegments.value);
+
+		const chartItems = computed(() => sortedValues.value.slice(0, chartCount.value));
+
+		const grayItems = computed(() => sortedValues.value.slice(chartCount.value));
 
 		// Items collapsed into "Other" (used to compute the Other segment + pill).
 		const otherItems = computed(() => {
@@ -473,10 +477,9 @@ export default {
 			return total.value > 0 ? otherTotal.value / total.value : 0;
 		});
 
-		// Compute geometry for visible segments
-		const visibleSegments = computed<ComputedSegment[]>(() => {
+		const chartSegments = computed<ComputedSegment[]>(() => {
 			let cumPct = 0;
-			return topItems.value.map((item, i) => {
+			return chartItems.value.map((item, i) => {
 				const percent = total.value > 0 ? item.value / total.value : 0;
 				const dashLength = Math.max(percent * circumference.value - segmentGap.value, 0);
 				const startDeg = cumPct * 360 - 90;
@@ -495,23 +498,24 @@ export default {
 			});
 		});
 
-		// Compute "Other" segment geometry
 		const otherSegment = computed<ComputedSegment | null>(() => {
-			if (otherItems.value.length === 0) return null;
+			if (grayItems.value.length === 0) return null;
 
 			let cumPct = 0;
-			topItems.value.forEach((item) => {
+			chartItems.value.forEach((item) => {
 				cumPct += total.value > 0 ? item.value / total.value : 0;
 			});
 
-			const dashLength = Math.max(otherPercent.value * circumference.value - segmentGap.value, 0);
+			const grayTotal = grayItems.value.reduce((sum, item) => sum + item.value, 0);
+			const percent = total.value > 0 ? grayTotal / total.value : 0;
+			const dashLength = Math.max(percent * circumference.value - segmentGap.value, 0);
 			const startDeg = cumPct * 360 - 90;
-			const segIndex = topItems.value.length;
+			const segIndex = chartItems.value.length;
 
 			return {
 				label: 'Other',
-				value: otherTotal.value,
-				percent: otherPercent.value,
+				value: grayTotal,
+				percent,
 				color: '#C4C4C4',
 				dashLength,
 				startDeg,
@@ -520,21 +524,36 @@ export default {
 			};
 		});
 
-		// ── Count-up animation state ──
-		// Reactive array of display values for each segment + "Other"
-		const displayValues = ref<number[]>([]);
-		const countUpTimers: ReturnType<typeof setTimeout>[] = [];
-		const countUpRafs: number[] = [];
+		const legendSegments = computed(() => chartSegments.value.slice(0, shownSegments.value));
 
-		// Get the target display value for a segment
-		const getDisplayTarget = (segment: ComputedSegment) => {
+		const legendOther = computed<CountUpEntry | null>(() => {
+			if (otherItems.value.length === 0) return null;
+			return {
+				value: otherTotal.value,
+				percent: otherPercent.value,
+				delay: initialDelay.value + shownSegments.value * growDuration.value,
+				isVisible: animatedIn.value && !animateOut.value,
+			};
+		});
+
+		// ── Count-up animation state ──
+		const rowDisplayValues = ref<number[]>([]);
+		const otherDisplayValue = ref(0);
+		const countUpTimers: ReturnType<typeof setTimeout>[] = [];
+		const countUpRafs = new Map<string, number>();
+
+		const getDisplayTarget = (entry: CountUpEntry) => {
 			return unit.value === 'percent'
-				? Math.round(segment.percent * 100)
-				: segment.value;
+				? Math.round(entry.percent * 100)
+				: entry.value;
 		};
 
-		// Animate a single value from startVal to endVal at a given index
-		const animateCountUp = (index: number, startVal: number, endVal: number) => {
+		const animateCountUp = (
+			key: string,
+			setValue: (value: number) => void,
+			startVal: number,
+			endVal: number,
+		) => {
 			let startTime: number | null = null;
 
 			function step(timestamp: number) {
@@ -542,51 +561,64 @@ export default {
 				const elapsed = timestamp - startTime;
 				const progress = Math.min(elapsed / growDuration.value, 1);
 				const eased = easeInOutCubic(progress);
-				const current = Math.round(startVal + (endVal - startVal) * eased);
-				displayValues.value[index] = current;
+				setValue(Math.round(startVal + (endVal - startVal) * eased));
 				if (progress < 1) {
-					countUpRafs[index] = requestAnimationFrame(step);
+					countUpRafs.set(key, requestAnimationFrame(step));
 				}
 			}
 
-			countUpRafs[index] = requestAnimationFrame(step);
+			countUpRafs.set(key, requestAnimationFrame(step));
 		};
 
-		// Start all count-ups with staggered delays
+		const scheduleCountUp = (
+			key: string,
+			entry: CountUpEntry,
+			getValue: () => number,
+			setValue: (value: number) => void,
+			reverse: boolean,
+		) => {
+			const target = getDisplayTarget(entry);
+			countUpTimers.push(setTimeout(() => {
+				if (reverse) {
+					animateCountUp(key, setValue, getValue(), 0);
+				} else {
+					animateCountUp(key, setValue, 0, target);
+				}
+			}, entry.delay));
+		};
+
 		const startCountUps = (reverse = false) => {
-			// Clear previous timers/rafs
 			countUpTimers.forEach(clearTimeout);
 			countUpTimers.length = 0;
 			countUpRafs.forEach(cancelAnimationFrame);
-			countUpRafs.length = 0;
+			countUpRafs.clear();
 
-			const allSegments = [
-				...visibleSegments.value,
-				...(otherSegment.value ? [otherSegment.value] : []),
-			];
-
-			// Ensure displayValues array matches segment count
-			while (displayValues.value.length < allSegments.length) {
-				displayValues.value.push(0);
+			while (rowDisplayValues.value.length < legendSegments.value.length) {
+				rowDisplayValues.value.push(0);
 			}
 
-			allSegments.forEach((seg, i) => {
-				const target = getDisplayTarget(seg);
-				const { delay } = seg;
-				const timer = setTimeout(() => {
-					if (reverse) {
-						animateCountUp(i, displayValues.value[i], 0);
-					} else {
-						animateCountUp(i, 0, target);
-					}
-				}, delay);
-				countUpTimers.push(timer);
+			legendSegments.value.forEach((segment, i) => {
+				scheduleCountUp(
+					`row-${i}`,
+					segment,
+					() => rowDisplayValues.value[i],
+					(value) => { rowDisplayValues.value[i] = value; },
+					reverse,
+				);
 			});
+
+			if (legendOther.value) {
+				scheduleCountUp(
+					'other',
+					legendOther.value,
+					() => otherDisplayValue.value,
+					(value) => { otherDisplayValue.value = value; },
+					reverse,
+				);
+			}
 		};
 
-		// Format a display value based on unit type
-		const formatDisplayValue = (index: number) => {
-			const val = displayValues.value[index] ?? 0;
+		const formatDisplayValue = (val: number) => {
 			switch (unit.value) {
 				case 'percent':
 					return `${val}%`;
@@ -611,20 +643,15 @@ export default {
 			}
 		};
 
-		const formatOtherDisplayValue = () => {
-			const otherIndex = visibleSegments.value.length;
-			return formatDisplayValue(otherIndex);
-		};
-
 		// Reserve enough width for the widest final formatted value so pills
 		// don't shift during the count-up animation.
 		const valueMinWidth = computed(() => {
-			const allSegments = [
-				...visibleSegments.value,
-				...(otherSegment.value ? [otherSegment.value] : []),
+			const entries: CountUpEntry[] = [
+				...legendSegments.value,
+				...(legendOther.value ? [legendOther.value] : []),
 			];
 			let maxLen = 0;
-			allSegments.forEach((seg) => {
+			entries.forEach((seg) => {
 				const target = getDisplayTarget(seg);
 				let formatted: string;
 				switch (unit.value) {
@@ -689,21 +716,23 @@ export default {
 			// State
 			showOtherLightbox,
 			animatedIn,
-			displayValues,
+			rowDisplayValues,
+			otherDisplayValue,
 			// Computed
 			isTwoColumn,
 			chartListGap,
 			moreLinkText,
 			hasData,
-			visibleSegments,
+			chartSegments,
 			otherSegment,
+			legendSegments,
+			legendOther,
 			otherItems,
 			allItemsWithColors,
 			valueMinWidth,
 			// Methods
 			formatDisplayValue,
 			formatItemValue,
-			formatOtherDisplayValue,
 		};
 	},
 };
