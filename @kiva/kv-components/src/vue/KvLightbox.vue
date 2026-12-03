@@ -104,7 +104,7 @@
 									tw-w-6 tw-h-6
 									hover:tw-text-action-highlight
 								"
-								:class="[closeButtonPositionClasses, closeButtonClasses]"
+								:class="[closeButtonPositionClasses(), closeButtonClasses]"
 								@click.stop="hide('close-x')"
 							>
 								<kv-material-icon
@@ -340,13 +340,14 @@ export default {
 			}, closeButtonShowDelay.value);
 		};
 
-		// with a hero image, the X sits on the image's top-right corner instead of beside the title
-		const closeButtonPositionClasses = computed(() => {
+		// with a hero image, the X sits on the image's top-right corner instead of beside the title.
+		// A function, not a computed: slots aren't reactive, so a computed could keep a stale value.
+		const closeButtonPositionClasses = () => {
 			if (slots.hero) {
 				return 'tw-absolute tw-top-2 tw-right-2 tw-rounded-full tw-bg-primary tw-shadow';
 			}
 			return 'tw-flex-shrink-0 tw-ml-auto tw--mr-2 tw--mb-2 tw--mt-1.5 lg:tw--mt-1';
-		});
+		};
 
 		// scroll shadows: show the header shadow once the body is scrolled,
 		// and the footer shadow while more content is below
@@ -429,7 +430,8 @@ export default {
 
 					// alerts should send focus to the first actionable item in the controls
 					if (variant.value === 'alert') {
-						const firstControlEl = controlsRef.value.querySelector('button');
+						// the footer can now hold only a link, so the controls may be missing
+						const firstControlEl = controlsRef.value?.querySelector('button');
 						if (firstControlEl) {
 							firstControlEl.focus();
 						}

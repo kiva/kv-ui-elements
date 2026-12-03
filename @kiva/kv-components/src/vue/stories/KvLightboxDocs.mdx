@@ -67,7 +67,7 @@ The `controls-link` slot adds a `KvTextLink` to the footer. From `md` up it sits
 
 ### Hero Image
 
-The `hero` slot places an image above the header. The image keeps its own size and styling, so each product can choose its height. When a hero is used, the close X moves onto the image's top-right corner, on a round white backing so it stays visible on any image.
+The `hero` slot places an image above the header. Save it for celebratory or marketing moments, and keep it off everyday tasks and confirmations. The image keeps its own size and styling, so each product can choose its height. When a hero is used, the close X moves onto the image's top-right corner, on a round white backing so it stays visible on any image.
 
 <Story of={KvLightboxStories.HeroImage} />
 
@@ -78,6 +78,16 @@ The `hero` slot places an image above the header. The image keeps its own size a
 Use KvLightbox when a task or message needs the user's full attention before they go back to the page. The parent owns the open state: pass `visible` and set it back to `false` when the component emits `lightbox-closed`.
 
 Always pass a `title`. It is the dialog's accessible name, even when the `header` slot replaces the visible heading.
+
+### Pick the Right Pattern
+
+| Pattern | Use it for | In code |
+| --- | --- | --- |
+| **Basic** | A focused task or piece of info. Turn on the subtitle or footer link when you need them. | Default `variant`, optional `subtitle` and `controls-link` |
+| **Long Content** | Long content that scrolls inside the lightbox. Shadows show there's more. | Default `variant`; the body scrolls on its own |
+| **Hero Image** | Celebratory or marketing moments with an image on top. | `hero` slot |
+| **Confirmation** | Confirming a decision before it happens: Cancel plus one primary action. | `variant="alert"` |
+| **Prevent Close** | A step people must finish before leaving, like a payment. There's no close button, and clicking outside won't close it. | `preventClose` |
 
 ### When to Use
 
@@ -92,6 +102,7 @@ Always pass a `title`. It is the dialog's accessible name, even when the `header
 - For long, multi-step flows that deserve their own page or route
 - For content the user needs to compare with the page underneath; the screen hides it
 - For add-to-basket feedback anchored to the header; use `KvCartModal` or `KvAtbModal`
+- From inside another lightbox; never stack one lightbox on top of another
 
 ---
 
@@ -170,6 +181,11 @@ While the body scrolls, soft shadows show there's more content: under the header
 
 ## Best Practices
 
+- **Keep one primary action.** Give the footer one primary button, with at most one secondary button beside it.
+- **Say what will happen.** Use a title and button labels that describe the outcome, like "Delete card", not "OK".
+- **Hide the close button only for required steps.** Use `preventClose` only when people must finish the step, and always give them a clear way forward.
+- **Save the extras for special moments.** Use the hero image and footer link only when they add something; most lightboxes need neither.
+
 <div style={{display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(280px, 1fr))', gap: '1.5rem', margin: '2rem 0'}}>
 	<div>
 		<div style={{fontWeight: 600, marginBottom: '0.5rem', color: '#2e7d32'}}>✓ Do</div>
@@ -196,6 +212,7 @@ While the body scrolls, soft shadows show there's more content: under the header
 
 ## Accessibility
 
+- **Color contrast**: Title and body text pass WCAG AAA on the lightbox surface, and the dimmed screen keeps the dialog clearly separate from the page.
 - **Roles**: The dialog has `role="dialog"`, or `role="alertdialog"` for the alert variant, plus `aria-modal="true"`.
 - **Accessible name**: `aria-label` is set from the `title` prop. The alert variant also sets `aria-describedby` to the body, so its message is read with the name.
 - **Hidden background**: While open, every element outside the lightbox gets `aria-hidden="true"`, so screen readers stay inside the dialog. It's removed on close.
