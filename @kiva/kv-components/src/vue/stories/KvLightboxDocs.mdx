@@ -49,6 +49,28 @@ The default variant (`variant="lightbox"`). On small screens it rises from the b
 
 <Story of={KvLightboxStories.BlurBackground} />
 
+## Optional Parts
+
+Each part below is optional. Leave it out and the lightbox looks exactly as before.
+
+### Subtitle
+
+`subtitle` adds supporting text under the title (`tw-text-base tw-text-secondary`, 4px below). Keep it to one to three sentences. It isn't shown when the `header` slot is used.
+
+<Story of={KvLightboxStories.WithSubtitle} />
+
+### Footer Link
+
+The `controls-link` slot adds a `KvTextLink` to the footer. From `md` up it sits on the left with the buttons on the right. In the mobile bottom sheet it sits above the buttons, so a long link never crowds them.
+
+<Story of={KvLightboxStories.WithFooterLink} />
+
+### Hero Image
+
+The `hero` slot places an image above the header. The image keeps its own size and styling, so each product can choose its height. When a hero is used, the close X moves onto the image's top-right corner, on a round white backing so it stays visible on any image.
+
+<Story of={KvLightboxStories.HeroImage} />
+
 ---
 
 ## Usage Information
@@ -115,8 +137,9 @@ The lightbox is made of layers and three content areas, most of them filled thro
 - **Blur layer** (optional): A backdrop blur between the page and the dialog, rendered when `blurBackground` is `true`.
 - **Dialog**: The container with `role="dialog"` (or `alertdialog`), `aria-modal="true"` and the `title` as its accessible name.
 - **Header**: Shows `title` as an `h2` by default. The `header` slot replaces it with custom content. The **close X button** sits at the end of the header unless `preventClose` is set; its appearance can be delayed with `closeButtonShowDelay`.
+- **Hero** (optional): The `hero` slot, above the header.
 - **Body**: The default slot. It grows to fill the available height and scrolls on its own when content is long.
-- **Controls** (optional): The `controls` slot, rendered only when provided. Buttons are aligned to the end with consistent spacing.
+- **Footer** (optional): The `controls` slot for buttons, aligned to the end with consistent spacing, plus the optional `controls-link` slot for a text link.
 
 ---
 
@@ -125,6 +148,8 @@ The lightbox is made of layers and three content areas, most of them filled thro
 ### Content Length
 
 The dialog is at most `55.55rem` wide and 90% of the viewport tall. When content is taller than that, only the body scrolls; the header and controls stay in view, and the page behind stays locked.
+
+While the body scrolls, soft shadows show there's more content: under the header once the body is scrolled down, and above the footer while more content is below. Both match `tw-shadow-lg`.
 
 <Story of={KvLightboxStories.ShortContentLightbox} />
 

@@ -46,6 +46,63 @@ describe('KvLightbox', () => {
 		expect(emitted()['lightbox-closed']).toEqual([[{ type: 'background-click' }]]);
 	});
 
+	describe('subtitle', () => {
+		it('shows the subtitle under the title', () => {
+			renderLightbox({ subtitle: 'Supporting text' });
+
+			expect(screen.getByText('Supporting text')).toBeInTheDocument();
+		});
+
+		it('renders no subtitle by default', () => {
+			const { container } = renderLightbox();
+
+			expect(container.querySelector('h2 + p')).toBeNull();
+		});
+	});
+
+	describe('slots', () => {
+		const renderWithSlots = (slots, props = {}) => render(KvLightbox, {
+			props: { title: 'Lightbox Title', visible: true, ...props },
+			slots,
+		});
+
+		it('renders the footer link next to the controls', () => {
+			renderWithSlots({
+				'controls-link': '<a href="#">Learn more</a>',
+				controls: '<button>Continue</button>',
+			});
+
+			expect(screen.getByRole('link', { name: 'Learn more' })).toBeInTheDocument();
+			expect(screen.getByRole('button', { name: 'Continue' })).toBeInTheDocument();
+		});
+
+		it('keeps the close X beside the title without a hero', () => {
+			renderLightbox();
+
+			expect(getCloseButton()).not.toHaveClass('tw-absolute');
+		});
+
+		it('moves the close X onto the hero image corner', () => {
+			renderWithSlots({ hero: '<img src="hero.jpg" alt="">' });
+
+			expect(getCloseButton()).toHaveClass('tw-absolute', 'tw-top-2', 'tw-right-2');
+		});
+	});
+
+	describe('scroll shadows', () => {
+		it('shows the header shadow once the body is scrolled', async () => {
+			const { container } = renderLightbox();
+			const body = container.querySelector('#kvLightboxBody');
+			Object.defineProperty(body, 'scrollHeight', { value: 1000, configurable: true });
+			Object.defineProperty(body, 'clientHeight', { value: 300, configurable: true });
+
+			body.scrollTop = 100;
+			await fireEvent.scroll(body);
+
+			expect(body.previousElementSibling).toHaveClass('tw-shadow-lg');
+		});
+	});
+
 	describe('preventBackgroundClose', () => {
 		it('does not close on backdrop click', async () => {
 			const { container, emitted } = renderLightbox({ preventBackgroundClose: true });
