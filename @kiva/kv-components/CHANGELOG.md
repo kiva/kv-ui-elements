@@ -3,6 +3,22 @@
 All notable changes to this project will be documented in this file.
 See [Conventional Commits](https://conventionalcommits.org) for commit guidelines.
 
+# [13.4.0](https://github.com/kiva/kv-ui-elements/compare/@kiva/kv-components@13.3.0...@kiva/kv-components@13.4.0) (2026-12-04)
+
+
+### Bug Fixes
+
+* **kv-components:** align KvLightbox docs with Figma and guard footer focus ([cb1e745](https://github.com/kiva/kv-ui-elements/commit/cb1e745b8b45253fc7e8d5e4f2bb0a385272ae06))
+
+
+### Features
+
+* **kv-components:** add KvLightbox subtitle, footer link, hero image and scroll shadows ([15fc672](https://github.com/kiva/kv-ui-elements/commit/15fc672feb515ca4a5c35c6d912b57988f8a9eeb))
+
+
+
+
+
 # [13.3.0](https://github.com/kiva/kv-ui-elements/compare/@kiva/kv-components@13.2.0...@kiva/kv-components@13.3.0) (2026-12-02)
 
 
