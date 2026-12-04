@@ -3,6 +3,7 @@ import KvLightbox from '../KvLightbox.vue';
 import KvMaterialIcon from '../KvMaterialIcon.vue';
 import KvButton from '../KvButton.vue';
 import KvToast from '../KvToast.vue';
+import KvTextLink from '../KvTextLink.vue';
 import KvLightboxDocsMdx from './KvLightboxDocs.mdx';
 
 export default {
@@ -38,6 +39,7 @@ export default {
 	args: {
 		visible: true,
 		title: '',
+		subtitle: '',
 		variant: 'lightbox',
 		preventClose: false,
 		blurBackground: false,
@@ -58,6 +60,7 @@ const DefaultTemplate = (args, { argTypes }) => ({
 			<kv-lightbox
 				:visible="isLightboxVisible"
 				:title="args.title"
+				:subtitle="args.subtitle"
 				:variant="args.variant"
 				:prevent-close="args.preventClose"
 				:blur-background="args.blurBackground"
@@ -186,6 +189,36 @@ const AlertTemplate = (args, { argTypes }) => ({
 	},
 });
 
+const PatternTemplate = (slotMarkup) => (args, { argTypes }) => ({
+	props: Object.keys(argTypes),
+	components: { KvLightbox, KvButton, KvTextLink },
+	setup() { return { args }; },
+	template: `
+		<div>
+			<kv-button @click="isLightboxVisible = true;">Show lightbox</kv-button>
+			<kv-lightbox
+				:visible="isLightboxVisible"
+				:title="args.title"
+				:subtitle="args.subtitle"
+				@lightbox-closed="isLightboxVisible = false"
+			>
+				${slotMarkup.hero || ''}
+				<p>Lorem ipsum aliquip labore commodo anim elit amet cupidatat do ex ipsum. Consectetur excepteur ea anim velit reprehenderit qui aliquip ullamco aliquip irure dolor ex.</p>
+				${slotMarkup.link || ''}
+				<template #controls>
+					<kv-button variant="secondary" @click="isLightboxVisible = false">Cancel</kv-button>
+					<kv-button @click="isLightboxVisible = false">Continue</kv-button>
+				</template>
+			</kv-lightbox>
+		</div>
+	`,
+	data() {
+		return {
+			isLightboxVisible: args.visible,
+		};
+	},
+});
+
 export const Lightbox = DefaultTemplate.bind({});
 Lightbox.args = {
 	title: 'Lightbox Title',
@@ -199,6 +232,27 @@ ShortContentLightbox.args = {
 export const LongContentLightbox = VeryLongTemplate.bind({});
 LongContentLightbox.args = {
 	title: 'Long Lightbox Title',
+};
+
+export const WithSubtitle = DefaultTemplate.bind({});
+WithSubtitle.args = {
+	title: 'Lightbox Title',
+	subtitle: 'Supporting text that adds context in one to three sentences.',
+};
+
+export const WithFooterLink = PatternTemplate({
+	link: '<template #controls-link><kv-text-link href="https://www.kiva.org/about/how">Learn more about how Kiva works</kv-text-link></template>',
+}).bind({});
+WithFooterLink.args = {
+	title: 'Lightbox Title',
+};
+
+export const HeroImage = PatternTemplate({
+	hero: '<template #hero><div class="tw-bg-secondary" style="height: 200px;" role="img" aria-label="Hero image placeholder"></div></template>',
+}).bind({});
+HeroImage.args = {
+	title: 'Lightbox Title',
+	subtitle: 'The hero keeps its own size; the close button sits on its corner.',
 };
 
 export const Alert = AlertTemplate.bind({});

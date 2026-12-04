@@ -46,6 +46,7 @@
 						tabindex="-1"
 						data-test="kv-lightbox"
 						class="
+							tw-relative
 							tw-bg-primary
 							tw-flex tw-flex-col
 							tw-mx-auto md:tw-my-auto
@@ -61,14 +62,26 @@
 						:role="role"
 						@click.stop
 					>
+						<!-- hero image -->
+						<div
+							v-if="$slots.hero"
+							class="tw-flex-shrink-0 tw-rounded-t tw-overflow-hidden"
+						>
+							<!-- @slot hero -->
+							<slot name="hero"></slot>
+						</div>
+
 						<!-- header -->
 						<div
 							class="
+								tw-z-1
+								tw-transition-shadow
 								tw-flex tw-items-start
 								tw-px-2.5 tw-pt-2.5 tw-pb-2
 								md:tw-px-3 md:tw-pt-3
 								lg:tw-px-4 lg:tw-pt-4
 							"
+							:class="{ 'tw-shadow-lg': isScrolledFromTop }"
 						>
 							<div class="tw-flex-grow">
 								<!-- @slot header -->
@@ -76,19 +89,22 @@
 									<h2 class="tw-flex-1 tw-text-headline-two">
 										{{ title }}
 									</h2>
+									<p
+										v-if="subtitle"
+										class="tw-mt-0.5 tw-text-base tw-text-secondary"
+									>
+										{{ subtitle }}
+									</p>
 								</slot>
 							</div>
 							<button
 								v-if="!preventClose"
 								class="
-									tw-flex-shrink-0
 									tw-grid tw-content-center tw-justify-center
-									tw-ml-auto
 									tw-w-6 tw-h-6
-									tw--mr-2 tw--mb-2 tw--mt-1.5 lg:tw--mt-1
 									hover:tw-text-action-highlight
 								"
-								:class="closeButtonClasses"
+								:class="[closeButtonPositionClasses(), closeButtonClasses]"
 								@click.stop="hide('close-x')"
 							>
 								<kv-material-icon
@@ -109,22 +125,37 @@
 								tw-pb-2
 								tw-overflow-auto
 							"
+							@scroll="updateScrollShadows"
 						>
 							<!-- @slot default -->
 							<slot></slot>
 						</div>
 
-						<!-- controls -->
+						<!-- footer: optional link + controls -->
 						<div
-							v-if="$slots.controls"
-							ref="controlsRef"
+							v-if="$slots.controls || $slots['controls-link']"
 							class="
-								tw-flex-shrink-0 tw-flex tw-justify-end tw-gap-x-2
+								tw-z-1
+								tw-transition-shadow
+								tw-flex-shrink-0
+								tw-flex tw-flex-col tw-gap-2
+								md:tw-flex-row md:tw-items-center
 								tw-pt-1 tw-px-2.5 tw-pb-2.5 md:tw-px-3 md:tw-pb-3 lg:tw-px-4 lg:tw-pb-4
 							"
+							:class="{ 'tw-shadow-[0_-4px_12px_rgba(0,0,0,0.08)]': hasContentBelow }"
 						>
-							<!-- @slot controls -->
-							<slot name="controls"></slot>
+							<div v-if="$slots['controls-link']">
+								<!-- @slot controls-link -->
+								<slot name="controls-link"></slot>
+							</div>
+							<div
+								v-if="$slots.controls"
+								ref="controlsRef"
+								class="tw-flex tw-justify-end tw-gap-x-2 md:tw-ml-auto"
+							>
+								<!-- @slot controls -->
+								<slot name="controls"></slot>
+							</div>
 						</div>
 					</div>
 				</div>
@@ -213,6 +244,13 @@ export default {
 			required: true,
 		},
 		/**
+		 * Optional supporting text shown under the title. Ignored when the `header` slot is used.
+		 * */
+		subtitle: {
+			type: String,
+			default: '',
+		},
+		/**
 		 * The dialog has no close X button, clicking the screen does not close,
 		 * pressing ESC does not close.
 		 * */
@@ -240,7 +278,7 @@ export default {
 	emits: [
 		'lightbox-closed',
 	],
-	setup(props, { emit }) {
+	setup(props, { emit, slots }) {
 		const {
 			visible,
 			variant,
@@ -302,6 +340,29 @@ export default {
 			}, closeButtonShowDelay.value);
 		};
 
+		// with a hero image, the X sits on the image's top-right corner instead of beside the title.
+		// A function, not a computed: slots aren't reactive, so a computed could keep a stale value.
+		const closeButtonPositionClasses = () => {
+			if (slots.hero) {
+				return 'tw-absolute tw-top-2 tw-right-2 tw-rounded-full tw-bg-primary tw-shadow';
+			}
+			return 'tw-flex-shrink-0 tw-ml-auto tw--mr-2 tw--mb-2 tw--mt-1.5 lg:tw--mt-1';
+		};
+
+		// scroll shadows: show the header shadow once the body is scrolled,
+		// and the footer shadow while more content is below
+		const isScrolledFromTop = ref(false);
+		const hasContentBelow = ref(false);
+
+		const updateScrollShadows = () => {
+			const body = kvLightboxBody.value;
+			if (!body) {
+				return;
+			}
+			isScrolledFromTop.value = body.scrollTop > 0;
+			hasContentBelow.value = body.scrollTop + body.clientHeight < body.scrollHeight - 1;
+		};
+
 		const role = computed(() => {
 			if (variant.value === 'alert') {
 				return 'alertdialog';
@@ -318,6 +379,9 @@ export default {
 				unlockPrintSingleEl(kvLightboxBody.value);
 			}
 			unlockScroll();
+			isScrolledFromTop.value = false;
+			hasContentBelow.value = false;
+			window.removeEventListener('resize', updateScrollShadows);
 			if (makePageInertCallback) {
 				makePageInertCallback();
 				makePageInertCallback = null;
@@ -359,10 +423,13 @@ export default {
 						lockPrintSingleEl(kvLightboxBody.value);
 					}
 					lockScroll();
+					updateScrollShadows();
+					window.addEventListener('resize', updateScrollShadows);
 
 					// alerts should send focus to the first actionable item in the controls
 					if (variant.value === 'alert') {
-						const firstControlEl = controlsRef.value.querySelector('button');
+						// the footer can now hold only a link, so the controls may be missing
+						const firstControlEl = controlsRef.value?.querySelector('button');
 						if (firstControlEl) {
 							firstControlEl.focus();
 						}
@@ -398,6 +465,10 @@ export default {
 			show,
 			controlsRef,
 			closeButtonClasses,
+			closeButtonPositionClasses,
+			isScrolledFromTop,
+			hasContentBelow,
+			updateScrollShadows,
 		};
 	},
 };
