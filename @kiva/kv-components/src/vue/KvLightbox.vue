@@ -142,7 +142,7 @@
 								md:tw-flex-row md:tw-items-center
 								tw-pt-1 tw-px-2.5 tw-pb-2.5 md:tw-px-3 md:tw-pb-3 lg:tw-px-4 lg:tw-pb-4
 							"
-							:style="hasContentBelow ? footerShadowStyle : null"
+							:class="{ 'tw-shadow-[0_-4px_12px_rgba(0,0,0,0.08)]': hasContentBelow }"
 						>
 							<div v-if="$slots['controls-link']">
 								<!-- @slot controls-link -->
@@ -353,8 +353,6 @@ export default {
 		// and the footer shadow while more content is below
 		const isScrolledFromTop = ref(false);
 		const hasContentBelow = ref(false);
-		// matches tw-shadow-lg, pointing up
-		const footerShadowStyle = { boxShadow: '0 -4px 12px rgba(0, 0, 0, 0.08)' };
 
 		const updateScrollShadows = () => {
 			const body = kvLightboxBody.value;
@@ -470,7 +468,6 @@ export default {
 			closeButtonPositionClasses,
 			isScrolledFromTop,
 			hasContentBelow,
-			footerShadowStyle,
 			updateScrollShadows,
 		};
 	},

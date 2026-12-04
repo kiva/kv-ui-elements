@@ -101,6 +101,21 @@ describe('KvLightbox', () => {
 
 			expect(body.previousElementSibling).toHaveClass('tw-shadow-lg');
 		});
+
+		it('shows the footer shadow while more content is below', async () => {
+			const { container } = render(KvLightbox, {
+				props: { title: 'Lightbox Title', visible: true },
+				slots: { controls: '<button>Continue</button>' },
+			});
+			const body = container.querySelector('#kvLightboxBody');
+			Object.defineProperty(body, 'scrollHeight', { value: 1000, configurable: true });
+			Object.defineProperty(body, 'clientHeight', { value: 300, configurable: true });
+
+			body.scrollTop = 100;
+			await fireEvent.scroll(body);
+
+			expect(body.nextElementSibling).toHaveClass('tw-shadow-[0_-4px_12px_rgba(0,0,0,0.08)]');
+		});
 	});
 
 	describe('preventBackgroundClose', () => {
