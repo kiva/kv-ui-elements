@@ -1,5 +1,5 @@
 /** The one tracker every Kiva app shares; the v2 `sp.js` snippets it replaces also named theirs `cf`. */
-export const SNOWPLOW_TRACKER_ID = 'cf';
+const SNOWPLOW_TRACKER_ID = 'cf';
 
 export interface InitSnowplowOptions {
 	/** Collector host and path, without a scheme, e.g. `webhooks.matia.io/snowplow/<id>`. */

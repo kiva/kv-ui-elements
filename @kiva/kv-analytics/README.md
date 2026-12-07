@@ -65,7 +65,7 @@ The build produces three outputs in `dist/`:
 `dist/browser.global.js` declares a `kvAnalytics` global with every export of the package and has no `require()` or `import` at runtime, so it can be served inline or from a plain script tag. The release workflow uploads it to the kvui static assets bucket as `kv-analytics.<version>.js`, so pin the version you tested against:
 
 ```html
-<script src="https://www.kiva.org/kvui/kv-analytics.1.7.0.js"></script>
+<script src="https://www.kiva.org/kvui/kv-analytics.<version>.js"></script>
 <script>
 	kvAnalytics.initSnowplow({ collectorUri: 'webhooks.example/snowplow/abc' });
 	kvAnalytics.initAnalytics(userId).then(function () {

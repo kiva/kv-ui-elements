@@ -8,13 +8,7 @@ import {
 } from './snowplow';
 
 export { default as collectWebVitals, type WebVitalsTrackEvent } from './webVitals';
-export {
-	initSnowplow,
-	SNOWPLOW_TRACKER_ID,
-	type InitSnowplowOptions,
-	type SnowplowSelfDescribingEvent,
-	type SnowplowStructEvent,
-} from './snowplow';
+export { initSnowplow, type InitSnowplowOptions } from './snowplow';
 
 declare global {
 	interface Window {
