@@ -36,6 +36,8 @@
   },
   "homepage": "https://github.com/kiva/kv-ui-elements/tree/main/%40kiva/kv-analytics#readme",
   "dependencies": {
+    "@snowplow/browser-plugin-performance-timing": "~4.10.3",
+    "@snowplow/browser-tracker": "~4.10.3",
     "web-vitals": "^6.0.0"
   }
 }

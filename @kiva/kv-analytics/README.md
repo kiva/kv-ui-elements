@@ -20,6 +20,27 @@ npm link -w @kiva/kv-analytics
 npm link @kiva/kv-analytics
 ```
 
+## Snowplow
+
+`initSnowplow` creates the one tracker every Kiva app shares, on the Snowplow v4 browser tracker.
+Call it once per page, inside the app's OneTrust performance-cookies gate, before `initAnalytics`:
+
+```ts
+import { initAnalytics, initSnowplow, trackPageView } from '@kiva/kv-analytics';
+
+initSnowplow({ collectorUri: config.snowplowUri });
+await initAnalytics(userId, gaId);
+trackPageView();
+```
+
+The tracker is downloaded only when `initSnowplow` runs, so visitors who decline performance cookies
+never load it. `initSnowplow` returns a promise, but there is no need to await it: `initAnalytics`
+waits for the tracker and events tracked in the meantime are queued.
+
+Events go out as POST with `keepalive`, so a tracked click that navigates can proceed as soon as
+`trackEvent`'s callback fires. Pages that still run the v2 `sp.js` snippet keep working: the package
+drives the `window.snowplow` command queue when `initSnowplow` has not been called.
+
 ## Lint
 
 ```bash
@@ -36,8 +57,8 @@ The build produces three outputs in `dist/`:
 
 | Output | Entry | Consumers |
 | --- | --- | --- |
-| `index.js` (ESM) and `index.cjs` (CJS) | `@kiva/kv-analytics` | npm apps such as `ui` and `cms-page-server`. `web-vitals` stays an external dependency. |
-| `browser.global.js` (IIFE) | `@kiva/kv-analytics/browser` | Pages without a module loader: the monolith's templates and mcp-web-publisher's analytics loader. `web-vitals` is bundled in. |
+| `index.js` (ESM) and `index.cjs` (CJS) | `@kiva/kv-analytics` | npm apps such as `ui` and `cms-page-server`. `web-vitals` and the Snowplow tracker stay external dependencies; the tracker is imported on demand by `initSnowplow`. |
+| `browser.global.js` (IIFE) | `@kiva/kv-analytics/browser` | Pages without a module loader: the monolith's templates and mcp-web-publisher's analytics loader. `web-vitals` and the Snowplow tracker are bundled in. |
 
 ### Browser bundle
 
@@ -46,10 +67,11 @@ The build produces three outputs in `dist/`:
 ```html
 <script src="https://www.kiva.org/kvui/kv-analytics.1.7.0.js"></script>
 <script>
-	// Report Core Web Vitals through an existing Snowplow v2 tracker
-	kvAnalytics.collectWebVitals(function (category, action, label, property, value) {
-		window.snowplow('trackStructEvent', category, action, label, property, value);
+	kvAnalytics.initSnowplow({ collectorUri: 'webhooks.example/snowplow/abc' });
+	kvAnalytics.initAnalytics(userId).then(function () {
+		kvAnalytics.trackPageView();
 	});
+	kvAnalytics.collectWebVitals(kvAnalytics.trackEvent);
 </script>
 ```
 
