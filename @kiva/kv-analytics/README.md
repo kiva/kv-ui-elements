@@ -41,6 +41,9 @@ Events go out as POST with `keepalive`, so a tracked click that navigates can pr
 `trackEvent`'s callback fires. Pages that still run the v2 `sp.js` snippet keep working: the package
 drives the `window.snowplow` command queue when `initSnowplow` has not been called.
 
+Pages that cannot import npm modules, such as the monolith's templates, make the same call on the
+`kvAnalytics` global from the versioned script on the kvui CDN. See [Browser bundle](#browser-bundle).
+
 ## Lint
 
 ```bash
