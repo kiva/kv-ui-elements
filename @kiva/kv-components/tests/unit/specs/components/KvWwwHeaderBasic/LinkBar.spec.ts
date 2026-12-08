@@ -198,6 +198,16 @@ describe('LinkBar', () => {
 		expect(bar.getAttribute('data-pointer')).toBe('touch');
 	});
 
+	describe('parents link', () => {
+		it('passes showParentsLink to the Lend menu', async () => {
+			const user = userEvent.setup();
+			const { findAllByText, getByLabelText } = render(LinkBar, { props: { showParentsLink: true }, global });
+			await user.hover(getByLabelText('Lend menu').closest('.menu-group') as HTMLElement);
+			// The tablet list and desktop mega menus are both in the DOM; CSS shows one per breakpoint.
+			expect(await findAllByText('Explore Kiva with kids')).toHaveLength(2);
+		});
+	});
+
 	it('mounts a menu panel only on first approach of its group', async () => {
 		const user = userEvent.setup();
 		const { queryByText, findByText, getByRole } = render(LinkBar, { props: { loggedIn: false }, global });

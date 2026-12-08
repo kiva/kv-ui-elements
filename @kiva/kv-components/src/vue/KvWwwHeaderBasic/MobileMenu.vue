@@ -39,6 +39,26 @@
 				@click="onLinkClick(majorGiftsLink.track[1])"
 			>{{ majorGiftsLink.label }}</a>
 			<a
+				v-if="showParentsLink"
+				:href="parentsLink.href"
+				class="mobile-link tw-text-title tw-inline-flex tw-items-center tw-gap-1"
+				@click="onLinkClick(parentsLink.track[1])"
+			>
+				{{ parentsLink.label }}
+				<!-- Not KvPill: it has no green variant -->
+				<span
+					class="tw-inline-flex tw-items-center tw-gap-0.5 tw-rounded-full tw-px-1 tw-py-0.5
+						tw-text-small tw-font-medium tw-bg-action tw-text-white"
+					data-testid="header-parents-badge"
+				>
+					<kv-material-icon
+						:icon="mdiBullhornOutline"
+						class="tw-w-2 tw-h-2"
+					/>
+					New!
+				</span>
+			</a>
+			<a
 				href="/borrow"
 				class="mobile-link tw-text-title"
 				@click="onLinkClick('click-Borrow')"
@@ -49,8 +69,10 @@
 
 <script lang="ts">
 import { inject } from 'vue';
+import { mdiBullhornOutline } from '@mdi/js';
 import KvAccordionItem from '#components/KvAccordionItem.vue';
-import { MAJOR_GIFTS_LINK } from '#utils/headerNavLinks';
+import KvMaterialIcon from '#components/KvMaterialIcon.vue';
+import { MAJOR_GIFTS_LINK, PARENTS_LINK } from '#utils/headerNavLinks';
 import AboutMenu from './AboutMenu.vue';
 
 interface TrackEvent {
@@ -60,7 +82,7 @@ interface TrackEvent {
 
 export default {
 	name: 'MobileMenu',
-	components: { KvAccordionItem, AboutMenu },
+	components: { KvAccordionItem, KvMaterialIcon, AboutMenu },
 	props: {
 		loggedIn: {
 			type: Boolean,
@@ -75,6 +97,10 @@ export default {
 			default: false,
 		},
 		showMajorGiftsExp: {
+			type: Boolean,
+			default: false,
+		},
+		showParentsLink: {
 			type: Boolean,
 			default: false,
 		},
@@ -99,7 +125,12 @@ export default {
 		}
 
 		return {
-			majorGiftsLink: MAJOR_GIFTS_LINK, onClose, onAboutToggle, onLinkClick,
+			majorGiftsLink: MAJOR_GIFTS_LINK,
+			parentsLink: PARENTS_LINK,
+			mdiBullhornOutline,
+			onClose,
+			onAboutToggle,
+			onLinkClick,
 		};
 	},
 };

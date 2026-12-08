@@ -1,0 +1,283 @@
+import { Canvas, Meta, Story, Controls } from '@storybook/addon-docs/blocks';
+import * as KvWwwHeaderBasicStories from './KvWwwHeaderBasic.stories.js';
+
+<Meta title="Page Frame/KvWwwHeaderBasic" component={KvWwwHeaderBasicStories.Component} />
+
+# KvWwwHeaderBasic
+
+The global Kiva site header: logo, Lend menu, search, account links and basket, in one responsive bar.
+
+## Component Overview
+
+KvWwwHeaderBasic is the header ui and cms-page-server render at the top of every page. It is presentational: the host passes in who is signed in, the basket count and balance, and the experiment flags, and the header emits events when it needs data or when someone searches or logs in. The host owns data fetching and navigation. The header lays out three ways: a hamburger drawer on mobile, two rows with search on its own row on tablet, and a single row with inline search on desktop.
+
+<Story of={KvWwwHeaderBasicStories.Default} inline={false} height="260px" />
+
+## Table of Contents
+
+- [Variations](#variations)
+- [Usage Information](#usage-information)
+- [Behavior](#behavior)
+- [Anatomy](#anatomy)
+- [Specs](#specs)
+- [Best Practices](#best-practices)
+- [Accessibility](#accessibility)
+- [Component Properties + Demo](#component-properties)
+- [Code Examples](#code-examples)
+
+---
+
+## Variations
+
+The header changes with who is signed in and which links are turned on. Visitors see Borrow and Log in. Signed-in lenders see their balance and avatar, which open the My Kiva menu instead. Borrowers and trustees get extra My Kiva links. `showMajorGiftsExp` adds a Major gifts link to the bar, `showMGUpsellLink` adds "Lend monthly" to the top of the Lend menu, and `showParentsLink` adds "Explore Kiva with kids" under it and to the mobile menu, with a "New!" badge.
+
+<Story of={KvWwwHeaderBasicStories.LoggedIn} inline={false} height="260px" />
+
+<Story of={KvWwwHeaderBasicStories.MajorGiftsExperiment} inline={false} height="260px" />
+
+<Story of={KvWwwHeaderBasicStories.LoadingUserData} inline={false} height="260px" />
+
+---
+
+## Usage Information
+
+Use KvWwwHeaderBasic once per page, at the top, as the site's main navigation. Pass the signed-in user's data and the experiment flags as props, and wire its events to your data fetching and navigation.
+
+### When to Use
+
+- As the main header on any kiva.org page rendered by ui or cms-page-server
+- When a page needs the standard Lend, About and My Kiva menus and the loan search
+- When an experiment needs to add a link to the header: add a flag prop, so every host gets it the same way
+
+### When Not to Use
+
+- Inside a page section or a modal: it is built to sit at the top of the page and its menus cover the page below
+- For a focused flow like checkout or sign-up that should not offer the full site navigation
+- As a starting point for a feature's own navigation bar: use KvSecondaryNav or KvUtilityMenu
+
+---
+
+## Behavior
+
+Each menu opens on hover with a mouse, on tap, or with Enter or Space on its trigger, and dims the page behind it. A menu's content mounts the first time someone approaches it, so the page loads without it. Opening one menu closes any other, and Escape or moving focus out of the menu closes it.
+
+The header emits `load-lend-menu-data` when the Lend menu first mounts and `load-search-data` when search is first used. Hosts answer by calling the exposed `loadMenuData(apollo)` and `loadSearchSuggestions(apollo)` methods through a template ref. Searches emit `search-submit` with the target URL, and the Log in link emits `login-click` with the click event.
+
+### Lend Menu
+
+The Lend menu changes with the screen size: a tabbed menu (Categories, Regions, My Kiva, Search) on mobile, a tabbed list on tablet, and a wide menu with categories and regions side by side on desktop. Until the host loads the menu data, it shows placeholders. Clicking the Lend link with a mouse goes to the Lend by category page, while tapping it opens the menu. The LendMenuOpen story shows it open.
+
+### Links Above the Lend Menu
+
+`showMGUpsellLink` puts "Lend monthly" at the top of the Lend menu on tablet and desktop. `showParentsLink` puts "Explore Kiva with kids" directly under it, in the same green with a right arrow, and shows on its own when "Lend monthly" is off. On mobile, the parents link appears in the menu drawer between Major gifts and Borrow, with a "New!" badge. The LendMonthlyLendMenuOpen and ParentsLinkMobileDrawerOpen stories show them.
+
+### My Kiva Menu
+
+Signed-in people open the My Kiva menu from their balance and avatar. While user data loads, both show placeholders, and hosts using ESI can show the avatar early with `useEsiAvatar`. The MyKivaMenuOpen story shows it open.
+
+---
+
+## Anatomy
+
+KvWwwHeaderBasic is a `nav` labeled "Main" holding one row of links (two on tablet) and a backdrop that dims the page while a menu is open.
+
+- **Menu button** (mobile only): opens a full-screen drawer with About, Partner with us, Support Kiva, Major gifts, Explore Kiva with kids and Borrow.
+- **Logo**: links home. Centered on mobile, at the left from tablet up.
+- **Lend link and menu button**: the link goes to Lend by category, and the chevron opens the Lend menu.
+- **Major gifts link** (`showMajorGiftsExp`): next to Lend, from tablet up.
+- **Search**: a loan search with suggestions. On its own full-width row on tablet, inline on desktop, and inside the Lend menu's Search tab on mobile.
+- **Partner with us and Borrow** (from tablet up): Borrow shows only to visitors.
+- **About menu** (from tablet up): links about Kiva.
+- **Log in** (visitors).
+- **Basket**: shown when the basket has items. A count and "Basket" from tablet up, a bag icon with the count on mobile.
+- **Support Kiva**: a secondary button, from tablet up.
+- **Balance and avatar** (signed in): open the My Kiva menu.
+
+---
+
+## Specs
+
+### Breakpoints
+
+- **Mobile, below 734px**: menu button, Lend, centered logo, then Log in or the balance, and the basket. Search lives in the Lend menu.
+- **Tablet, 734px to 1023px**: logo at the left, Lend and the right-hand links on the first row, search on a second full-width row. The Support Kiva button is the small size.
+- **Desktop, 1024px and up**: one row with logo, Lend, search filling the space, and the right-hand links.
+
+The bar is at least 4rem (64px) tall. Its measured height sets where menus and the backdrop start.
+
+<Story of={KvWwwHeaderBasicStories.WithSearchSuggestions} inline={false} height="260px" />
+
+### Touch Targets
+
+- Text links (Partner with us, Borrow, Log in, About) are about 54px tall, and the Support Kiva button is 48px tall.
+- The mobile menu button is 24px wide and 56px tall, the Lend menu button 24px wide and 40px tall, and the balance and avatar button 40px tall.
+
+The menu, Lend menu and avatar buttons are below the 44×44px touch target guideline in at least one direction.
+
+### Links Above the Lend Menu
+
+- "Lend monthly" and "Explore Kiva with kids" use medium-weight text with a 1.5rem (24px) right arrow. The parents link is always in the action color.
+- Desktop: each link has 0.5rem of padding above and below. Tablet: 1rem, with a divider under the group as wide as the links.
+- The group has 1rem of space below it.
+- The mobile "New!" badge is a fully rounded pill in the action green with white small text and a megaphone icon.
+
+---
+
+## Best Practices
+
+<div style={{display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(280px, 1fr))', gap: '1.5rem', margin: '2rem 0'}}>
+	<div>
+		<div style={{marginBottom: '0.5rem'}}>
+			<img src="KvWwwHeaderBasic/do-turn-on-links-with-flags.png" alt="" style={{borderRadius: '8px'}} />
+		</div>
+		<div style={{fontWeight: 600, marginBottom: '0.5rem', color: '#2e7d32'}}>✓ Do</div>
+		<p style={{fontSize: '0.875rem', margin: 0}}>Turn optional links on with their flag props, such as `showParentsLink`, driven by the host's experiment. The link then shows in the right place on every screen size.</p>
+	</div>
+
+	<div>
+		<div style={{marginBottom: '0.5rem'}}>
+			<img src="KvWwwHeaderBasic/dont-add-links-around-the-header.png" alt="" style={{borderRadius: '8px'}} />
+		</div>
+		<div style={{fontWeight: 600, marginBottom: '0.5rem', color: '#c62828'}}>✗ Don't</div>
+		<p style={{fontSize: '0.875rem', margin: 0}}>Don't add links or banners around the header in one host. They won't reach the other host, and they won't follow the header's mobile and tablet layouts.</p>
+	</div>
+
+	<div>
+		<div style={{marginBottom: '0.5rem'}}>
+			<img src="KvWwwHeaderBasic/do-show-placeholders-while-loading.png" alt="" style={{borderRadius: '8px'}} />
+		</div>
+		<div style={{fontWeight: 600, marginBottom: '0.5rem', color: '#2e7d32'}}>✓ Do</div>
+		<p style={{fontSize: '0.875rem', margin: 0}}>Pass `isUserDataLoading` and `isBasketDataLoading` while that data loads, so the balance, avatar and basket hold their space with placeholders.</p>
+	</div>
+
+	<div>
+		<div style={{marginBottom: '0.5rem'}}>
+			<img src="KvWwwHeaderBasic/dont-render-logged-out-then-swap.png" alt="" style={{borderRadius: '8px'}} />
+		</div>
+		<div style={{fontWeight: 600, marginBottom: '0.5rem', color: '#c62828'}}>✗ Don't</div>
+		<p style={{fontSize: '0.875rem', margin: 0}}>Don't render the visitor header and then swap in the signed-in one once data arrives. Log in flashes and the links shift.</p>
+	</div>
+</div>
+
+---
+
+## Accessibility
+
+- The header is a `nav` landmark labeled "Main", and the mobile drawer's links are a `nav` labeled "Mobile menu".
+- Every menu opens from a button with `aria-expanded` and `aria-controls`, so screen readers announce whether it is open. Enter and Space open it from the keyboard.
+- Escape closes the open menu and returns focus to its button. Moving focus out of a menu also closes it.
+- Icon-only controls have text names: "Open menu", "Lend menu", "Kiva home", "Basket", and "My Kiva menu, balance" (or "My Kiva menu" while loading).
+- The search field has a visible-to-screen-readers label, "Search all loans".
+- Icons are hidden from screen readers. The "New!" badge's text is read as part of its link: "Explore Kiva with kids New!".
+- The "New!" badge's white text on the action green meets WCAG AA contrast, and every story passes an automated axe check.
+
+---
+
+## Component Properties + Demo
+
+<Canvas of={KvWwwHeaderBasicStories.Default} />
+<Controls of={KvWwwHeaderBasicStories.Default} />
+
+---
+
+## Code Examples
+
+### Basic Header with Data Loading
+
+```vue
+<template>
+	<kv-www-header-basic
+		ref="header"
+		:logged-in="isLoggedIn"
+		:user-id="userId"
+		:balance="balance"
+		:basket-count="basketCount"
+		:lender-name="lenderName"
+		:lender-image-url="lenderImageUrl"
+		:is-user-data-loading="isUserDataLoading"
+		:is-basket-data-loading="isBasketDataLoading"
+		@load-lend-menu-data="$refs.header.loadMenuData(apolloClient)"
+		@load-search-data="$refs.header.loadSearchSuggestions(apolloClient)"
+		@search-submit="({ url }) => goTo(url)"
+	/>
+</template>
+
+<script>
+import { KvWwwHeaderBasic } from '@kiva/kv-components';
+
+export default {
+	components: { KvWwwHeaderBasic },
+	inject: ['apolloClient'],
+	props: {
+		isLoggedIn: { type: Boolean, default: false },
+		userId: { type: Number, default: null },
+		balance: { type: Number, default: 0 },
+		basketCount: { type: Number, default: 0 },
+		lenderName: { type: String, default: '' },
+		lenderImageUrl: { type: String, default: '' },
+		isUserDataLoading: { type: Boolean, default: false },
+		isBasketDataLoading: { type: Boolean, default: false },
+	},
+	methods: {
+		goTo(url) {
+			window.location.assign(url);
+		},
+	},
+};
+</script>
+```
+
+### Turning On Experiment Links
+
+```vue
+<template>
+	<kv-www-header-basic
+		:logged-in="isLoggedIn"
+		:show-m-g-upsell-link="showMonthlyGood"
+		:show-major-gifts-exp="isMajorGiftsExp"
+		:show-parents-link="isParentsEntrypointExp"
+	/>
+</template>
+
+<script>
+import { KvWwwHeaderBasic } from '@kiva/kv-components';
+
+export default {
+	components: { KvWwwHeaderBasic },
+	props: {
+		isLoggedIn: { type: Boolean, default: false },
+		showMonthlyGood: { type: Boolean, default: false },
+		isMajorGiftsExp: { type: Boolean, default: false },
+		isParentsEntrypointExp: { type: Boolean, default: false },
+	},
+};
+</script>
+```
+
+### Running Your Own Login Flow
+
+```vue
+<template>
+	<kv-www-header-basic
+		login-url="/ui-login"
+		@login-click="onLoginClick"
+	/>
+</template>
+
+<script>
+import { KvWwwHeaderBasic } from '@kiva/kv-components';
+
+export default {
+	components: { KvWwwHeaderBasic },
+	inject: ['auth'],
+	methods: {
+		onLoginClick(event) {
+			// Keep the plain link for middle-click and open-in-new-tab; take over a normal click.
+			if (event.metaKey || event.ctrlKey || event.shiftKey || event.button !== 0) return;
+			event.preventDefault();
+			this.auth.login();
+		},
+	},
+};
+</script>
+```

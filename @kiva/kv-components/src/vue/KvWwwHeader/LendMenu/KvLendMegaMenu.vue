@@ -4,19 +4,38 @@
 			:style="computedStyle"
 			class="tw-transition tw-duration-1000 tw-ease-in-out"
 		>
-			<a
-				v-if="showMGUpsellLink"
-				v-kv-track-event="['TopNav', 'click-Lend-Menu-Monthly-Good', 'Lend-monthly']"
-				href="/monthlygood"
+			<div
+				v-if="showMGUpsellLink || showParentsLink"
+				class="tw-flex tw-flex-col tw-items-start tw-mb-2"
+				data-testid="lend-menu-top-links"
 			>
-				<span class="tw-inline-flex tw-items-center tw-py-1 tw-mb-2 tw-gap-0.5 tw-font-medium tw-text-action">
-					Lend monthly
-					<kv-material-icon
-						:icon="mdiArrowRight"
-						class="tw-w-3 tw-h-3"
-					/>
-				</span>
-			</a>
+				<a
+					v-if="showMGUpsellLink"
+					v-kv-track-event="['TopNav', 'click-Lend-Menu-Monthly-Good', 'Lend-monthly']"
+					href="/monthlygood"
+				>
+					<span class="tw-inline-flex tw-items-center tw-py-1 tw-gap-0.5 tw-font-medium tw-text-action">
+						Lend monthly
+						<kv-material-icon
+							:icon="mdiArrowRight"
+							class="tw-w-3 tw-h-3"
+						/>
+					</span>
+				</a>
+				<a
+					v-if="showParentsLink"
+					v-kv-track-event="parentsLink.track"
+					:href="parentsLink.href"
+				>
+					<span class="tw-inline-flex tw-items-center tw-py-1 tw-gap-0.5 tw-font-medium tw-text-action">
+						{{ parentsLink.label }}
+						<kv-material-icon
+							:icon="mdiArrowRight"
+							class="tw-w-3 tw-h-3"
+						/>
+					</span>
+				</a>
+			</div>
 			<kv-grid style="grid-template-columns: repeat(18, minmax(0, 1fr));">
 				<!-- categories -->
 				<div
@@ -241,6 +260,7 @@ import type { PropType } from 'vue';
 import KvLoadingPlaceholder from '../../KvLoadingPlaceholder.vue';
 import KvGrid from '../../KvGrid.vue';
 import KvMaterialIcon from '../../KvMaterialIcon.vue';
+import { PARENTS_LINK } from '../../../utils/headerNavLinks';
 import KvLendMenuCountryList from './KvLendMenuCountryList.vue';
 import KvLendMenuSearchList from './KvLendMenuSearchList.vue';
 import type { LendMenuSearch } from './KvLendMenuSearchList.vue';
@@ -296,6 +316,10 @@ export default {
 			type: Boolean,
 			default: false,
 		},
+		showParentsLink: {
+			type: Boolean,
+			default: false,
+		},
 		countriesNotLentToUrl: {
 			type: String,
 			default: '/lend/countries-not-lent',
@@ -338,6 +362,7 @@ export default {
 
 		return {
 			mdiArrowRight,
+			parentsLink: PARENTS_LINK,
 			mdiChevronLeft,
 			categoriesSection,
 
