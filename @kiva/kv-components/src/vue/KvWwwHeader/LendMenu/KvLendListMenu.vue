@@ -11,7 +11,10 @@
 				v-kv-track-event="['TopNav', 'click-Lend-Menu-Monthly-Good', 'Lend-monthly']"
 				href="/monthlygood"
 			>
-				<span class="tw-inline-flex tw-items-center tw-py-2 tw-gap-0.5 tw-font-medium">
+				<span
+					class="tw-inline-flex tw-items-center tw-pt-2 tw-gap-0.5 tw-font-medium"
+					:class="showParentsLink ? 'tw-pb-0' : 'tw-pb-2'"
+				>
 					Lend monthly
 					<kv-material-icon
 						:icon="mdiArrowRight"

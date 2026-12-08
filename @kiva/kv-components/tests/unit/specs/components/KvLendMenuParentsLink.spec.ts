@@ -82,9 +82,25 @@ describe('KvLendListMenu top links border', () => {
 		expect(getByTestId('lend-menu-top-links').classList).toContain('tw-border-b');
 	});
 
-	it('spaces the parents link the same as Lend monthly', () => {
+	it('gives the parents link the same padding as Lend monthly', () => {
 		const { getByText } = renderMenu(KvLendListMenu, { showMGUpsellLink: true, showParentsLink: true });
 		expect(getByText('Explore Kiva with kids').classList).toContain('tw-py-2');
-		expect(getByText('Lend monthly').classList).toContain('tw-py-2');
+		expect(getByText('Lend monthly').classList).toContain('tw-pt-2');
+	});
+});
+
+describe.each([
+	['KvLendMegaMenu', KvLendMegaMenu, 'tw-pb-1', 'tw-pb-0.5'],
+	['KvLendListMenu', KvLendListMenu, 'tw-pb-2', 'tw-pb-0'],
+])('%s Lend monthly bottom padding', (_name, component, alone, withParents) => {
+	it(`is ${alone} on its own`, () => {
+		const { getByText } = renderMenu(component, { showMGUpsellLink: true });
+		expect(getByText('Lend monthly').classList).toContain(alone);
+	});
+
+	it(`tightens to ${withParents} above the parents link`, () => {
+		const { getByText } = renderMenu(component, { showMGUpsellLink: true, showParentsLink: true });
+		expect(getByText('Lend monthly').classList).toContain(withParents);
+		expect(getByText('Lend monthly').classList).not.toContain(alone);
 	});
 });
