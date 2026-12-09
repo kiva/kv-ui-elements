@@ -73,6 +73,7 @@ describe('@kiva/kv-analytics browser bundle', () => {
 		expect(typeof api.trackEvent).toBe('function');
 		expect(typeof api.trackPageView).toBe('function');
 		expect(typeof api.initAnalytics).toBe('function');
+		expect(typeof api.initSnowplow).toBe('function');
 	});
 
 	it('collectWebVitals accepts an external tracker without throwing', () => {

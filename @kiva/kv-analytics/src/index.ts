@@ -1,6 +1,14 @@
 import SimpleQueue from './SimpleQueue';
+import {
+	isSnowplowReady,
+	snowplowSetUserId,
+	snowplowTrackPageView,
+	snowplowTrackSelfDescribingEvent,
+	snowplowTrackStructEvent,
+} from './snowplow';
 
 export { default as collectWebVitals, type WebVitalsTrackEvent } from './webVitals';
+export { initSnowplow, type InitSnowplowOptions } from './snowplow';
 
 declare global {
 	interface Window {
@@ -74,7 +82,7 @@ function checkLibrariesLoaded() {
 		return false;
 	}
 	gtagLoaded = typeof window.gtag === 'function';
-	snowplowLoaded = typeof window.snowplow === 'function';
+	snowplowLoaded = isSnowplowReady();
 	optimizelyLoaded = typeof window.optimizely?.push === 'function';
 
 	if (gtagLoaded && snowplowLoaded) {
@@ -393,44 +401,6 @@ export function recordTransactorSignals(
 	return { hasLentBefore, hasDepositBefore };
 }
 
-function trackSnowplowEvent(eventData) {
-	checkLibrariesLoaded();
-	if (!snowplowLoaded) return false;
-
-	// In case there is a problem with the tracking event ensure that the callback gets called after 500ms
-	let callbackCalled = false;
-	const callbackTimeout = setTimeout(() => {
-		if (!callbackCalled) {
-			callbackCalled = true;
-			eventData.callback({ error: 'timeout' });
-		}
-	}, 500);
-
-	// Snowplow API
-	/* eslint-disable max-len */
-	// https://docs.snowplowanalytics.com/docs/collecting-data/collecting-from-own-applications/javascript-tracker/tracking-specific-events/#tracking-custom-structured-events
-	// https://docs.snowplowanalytics.com/docs/collecting-data/collecting-from-own-applications/javascript-tracker/tracking-specific-events/#callback-after-track-2-15-0
-	/* eslint-enable max-len */
-	// snowplow('trackStructEvent', 'category', 'action', 'label', 'property', 'value', context, timestamp, afterTrack);
-	window.snowplow(
-		'trackStructEvent',
-		eventData.category,
-		eventData.action,
-		eventData.eventLabel,
-		eventData.eventProperty,
-		eventData.eventValue,
-		undefined,
-		undefined,
-		(payload) => {
-			if (!callbackCalled) {
-				callbackCalled = true;
-				clearTimeout(callbackTimeout);
-				eventData.callback({ payload });
-			}
-		},
-	);
-}
-
 /**
  * Meta transaction tracking. Called by {@link trackTransaction}, and exported for completion paths
  * (e.g. express checkout) that need the Purchase pixel without the GA/Optimizely channels.
@@ -584,7 +554,7 @@ export async function initAnalytics(userId?: string|number, gaId?: string) {
 	if (librariesLoaded) {
 		// Setup Global Snowplow
 		if (snowplowLoaded && userId) {
-			window.snowplow('setUserId', userId);
+			snowplowSetUserId(userId);
 		}
 		// Setup Global GA Data
 		if (userId && gtagLoaded && gaId) {
@@ -634,14 +604,13 @@ export function trackEvent(
 
 	// Attempt Snowplow event
 	const eventCall = () => {
-		trackSnowplowEvent({
+		snowplowTrackStructEvent({
 			category,
 			action,
-			eventLabel,
-			eventProperty,
-			eventValue,
-			callback,
-		});
+			label: eventLabel,
+			property: eventProperty,
+			value: eventValue,
+		}, callback);
 	};
 	if (snowplowLoaded) {
 		eventCall();
@@ -666,7 +635,7 @@ export function trackSelfDescribingEvent(eventData) {
 	//     }
 	// });
 	const eventCall = () => {
-		window.snowplow('trackSelfDescribingEvent', eventData);
+		snowplowTrackSelfDescribingEvent(eventData);
 	};
 	if (snowplowLoaded) {
 		eventCall();
@@ -705,12 +674,9 @@ export function trackPageView(to: any, from: any) {
 	// Snowplow pageview
 	if (snowplowLoaded) {
 		// - snowplow seems to know better than the path rewriting performed by vue-router
-		window.snowplow('setCustomUrl', toUrl);
-		// set referrer for async page transitions
-		if (from && from.matched && from.path !== '') {
-			window.snowplow('setReferrerUrl', fromUrl); // asyncFromUrl
-		}
-		window.snowplow('trackPageView');
+		// - the referrer is only set for async page transitions
+		const asyncFromUrl = from && from.matched && from.path !== '' ? fromUrl : undefined;
+		snowplowTrackPageView(toUrl, asyncFromUrl);
 	}
 
 	// Google Analytics gtag.js pageview
