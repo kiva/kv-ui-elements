@@ -15,6 +15,14 @@ export const MAJOR_GIFTS_LINK: NavLink = {
 	visibility: 'always',
 };
 
+export const PARENTS_LINK: NavLink = {
+	id: 'parents',
+	label: 'Explore Kiva with kids',
+	href: '/parents',
+	track: ['TopNav', 'click-Explore-Kiva-with-kids'],
+	visibility: 'always',
+};
+
 // Top-level text links in the desktop bar (Lend/About are dropdowns; Support Kiva is a button — handled separately).
 export const PRIMARY_LINKS: NavLink[] = [
 	{

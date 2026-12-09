@@ -31,6 +31,7 @@
 					:login-url="loginUrl"
 					:is-mobile="isMobile"
 					:show-major-gifts-exp="showMajorGiftsExp"
+					:show-parents-link="showParentsLink"
 					@closing-menu="close"
 				/>
 			</template>
@@ -77,6 +78,7 @@
 					ref="lendMenuInstance"
 					:user-id="userId"
 					:show-m-g-upsell-link="showMGUpsellLink"
+					:show-parents-link="showParentsLink"
 					:countries-not-lent-to-url="countriesNotLentToUrl"
 					:use-mobile-mega-menu="true"
 					:search-suggestions="searchSuggestions"
@@ -353,6 +355,7 @@ export default {
 		useEsiAvatar: { type: Boolean, default: false },
 		showMGUpsellLink: { type: Boolean, default: false },
 		showMajorGiftsExp: { type: Boolean, default: false },
+		showParentsLink: { type: Boolean, default: false },
 		loginUrl: { type: String, default: '/ui-login' },
 		myDashboardUrl: { type: String, default: '/mykiva' },
 		countriesNotLentToUrl: { type: String, default: '/lend/countries-not-lent' },

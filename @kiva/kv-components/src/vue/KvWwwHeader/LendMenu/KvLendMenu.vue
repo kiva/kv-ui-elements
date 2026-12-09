@@ -32,6 +32,7 @@
 			:is-regions-loading="isRegionsLoading"
 			:is-channels-loading="isChannelsLoading"
 			:show-m-g-upsell-link="showMGUpsellLink"
+			:show-parents-link="showParentsLink"
 			:countries-not-lent-to-url="countriesNotLentToUrl"
 		/>
 		<kv-lend-mega-menu
@@ -44,6 +45,7 @@
 			:is-regions-loading="isRegionsLoading"
 			:is-channels-loading="isChannelsLoading"
 			:show-m-g-upsell-link="showMGUpsellLink"
+			:show-parents-link="showParentsLink"
 			:countries-not-lent-to-url="countriesNotLentToUrl"
 		/>
 	</kv-page-container>
@@ -75,6 +77,10 @@ export default {
 			default: null,
 		},
 		showMGUpsellLink: {
+			type: Boolean,
+			default: false,
+		},
+		showParentsLink: {
 			type: Boolean,
 			default: false,
 		},

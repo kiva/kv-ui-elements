@@ -131,6 +131,12 @@ describe('KvWwwHeaderBasic', () => {
 		expect(await findByText('How Kiva works')).toBeTruthy();
 	});
 
+	it('forwards showParentsLink to the mobile menu', async () => {
+		const { findByRole, getByLabelText } = render(KvWwwHeaderBasic, { props: { showParentsLink: true }, global });
+		await userEvent.setup().pointer({ keys: '[TouchA]', target: getByLabelText('Open menu') });
+		expect(await findByRole('link', { name: /Explore Kiva with kids/ })).toBeTruthy();
+	});
+
 	it('forwards useEsiAvatar through to the link bar', () => {
 		const { getByTestId } = render(KvWwwHeaderBasic, {
 			props: { loggedIn: true, isUserDataLoading: true, useEsiAvatar: true },

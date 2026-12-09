@@ -28,6 +28,7 @@
 						:use-esi-avatar="useEsiAvatar"
 						:show-m-g-upsell-link="showMGUpsellLink"
 						:show-major-gifts-exp="showMajorGiftsExp"
+						:show-parents-link="showParentsLink"
 						:login-url="loginUrl"
 						:my-dashboard-url="myDashboardUrl"
 						:countries-not-lent-to-url="countriesNotLentToUrl"
@@ -113,6 +114,8 @@ export default {
 		showMGUpsellLink: { type: Boolean, default: false },
 		/** Adds the Major gifts nav link. */
 		showMajorGiftsExp: { type: Boolean, default: false },
+		/** Adds the "Explore Kiva with kids" link to the Lend dropdown and mobile menu. */
+		showParentsLink: { type: Boolean, default: false },
 		loginUrl: { type: String, default: '/ui-login' },
 		myDashboardUrl: { type: String, default: '/mykiva' },
 		countriesNotLentToUrl: { type: String, default: '/lend/countries-not-lent' },

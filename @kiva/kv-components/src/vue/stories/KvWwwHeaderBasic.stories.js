@@ -138,6 +138,7 @@ export default {
 		useEsiAvatar: { control: { type: 'boolean' } },
 		showMGUpsellLink: { control: { type: 'boolean' } },
 		showMajorGiftsExp: { control: { type: 'boolean' } },
+		showParentsLink: { control: { type: 'boolean' } },
 		loginUrl: { control: { type: 'text' } },
 		myDashboardUrl: { control: { type: 'text' } },
 		countriesNotLentToUrl: { control: { type: 'text' } },
@@ -391,6 +392,17 @@ LendMenuOpen.play = openMenuPlay(
 	'Agriculture',
 );
 
+export const LendMonthlyLendMenuOpen = story({
+	showMGUpsellLink: true,
+	searchSuggestions: sampleSearchSuggestions,
+	appOrigin: 'https://www.kiva.org',
+});
+LendMonthlyLendMenuOpen.play = openMenuPlay(
+	(canvas) => canvas.getByLabelText('Lend menu'),
+	'#header-basic-menu-lend',
+	'Lend monthly',
+);
+
 export const AboutMenuOpen = story({
 	searchSuggestions: sampleSearchSuggestions,
 	appOrigin: 'https://www.kiva.org',
@@ -456,4 +468,20 @@ MajorGiftsMobileDrawerOpen.play = openMenuPlay(
 	(canvas) => canvas.getByLabelText('Open menu'),
 	'#header-basic-menu-drawer',
 	'Major gifts',
+);
+
+export const ParentsLinkMobileDrawerOpen = story({
+	showMajorGiftsExp: true,
+	showParentsLink: true,
+	searchSuggestions: sampleSearchSuggestions,
+	appOrigin: 'https://www.kiva.org',
+});
+ParentsLinkMobileDrawerOpen.parameters = {
+	viewport: { defaultViewport: 'mobile1' },
+	chromatic: { viewports: [375] },
+};
+ParentsLinkMobileDrawerOpen.play = openMenuPlay(
+	(canvas) => canvas.getByLabelText('Open menu'),
+	'#header-basic-menu-drawer',
+	'Explore Kiva with kids',
 );
