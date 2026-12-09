@@ -3,6 +3,14 @@
 All notable changes to this project will be documented in this file.
 See [Conventional Commits](https://conventionalcommits.org) for commit guidelines.
 
+## [3.11.20](https://github.com/kiva/kv-ui-elements/compare/@kiva/kv-shop@3.11.19...@kiva/kv-shop@3.11.20) (2026-12-09)
+
+**Note:** Version bump only for package @kiva/kv-shop
+
+
+
+
+
 ## [3.11.19](https://github.com/kiva/kv-ui-elements/compare/@kiva/kv-shop@3.11.18...@kiva/kv-shop@3.11.19) (2026-12-09)
 
 **Note:** Version bump only for package @kiva/kv-shop

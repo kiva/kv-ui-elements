@@ -3,6 +3,17 @@
 All notable changes to this project will be documented in this file.
 See [Conventional Commits](https://conventionalcommits.org) for commit guidelines.
 
+# [13.5.0](https://github.com/kiva/kv-ui-elements/compare/@kiva/kv-components@13.4.0...@kiva/kv-components@13.5.0) (2026-12-09)
+
+
+### Features
+
+* **kv-components:** mp-3648 add showParentsLink to KvWwwHeaderBasic ([#953](https://github.com/kiva/kv-ui-elements/issues/953)) ([31abc25](https://github.com/kiva/kv-ui-elements/commit/31abc258cd73eca61baaa29b180a89c2d2affdc1))
+
+
+
+
+
 # [13.4.0](https://github.com/kiva/kv-ui-elements/compare/@kiva/kv-components@13.3.0...@kiva/kv-components@13.4.0) (2026-12-04)
 
 
