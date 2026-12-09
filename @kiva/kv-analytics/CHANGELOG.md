@@ -3,6 +3,17 @@
 All notable changes to this project will be documented in this file.
 See [Conventional Commits](https://conventionalcommits.org) for commit guidelines.
 
+# [1.8.0](https://github.com/kiva/kv-ui-elements/compare/@kiva/kv-analytics@1.7.0...@kiva/kv-analytics@1.8.0) (2026-12-09)
+
+
+### Features
+
+* **kv-analytics:** mp-3414 add initSnowplow on the Snowplow v4 tracker ([#952](https://github.com/kiva/kv-ui-elements/issues/952)) ([4e2ded5](https://github.com/kiva/kv-ui-elements/commit/4e2ded566f03c52ec67016e2ac59c1da7c2cd2fc))
+
+
+
+
+
 # [1.7.0](https://github.com/kiva/kv-ui-elements/compare/@kiva/kv-analytics@1.6.0...@kiva/kv-analytics@1.7.0) (2026-10-28)
 
 
