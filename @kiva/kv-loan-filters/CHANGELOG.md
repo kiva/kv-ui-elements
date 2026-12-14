@@ -3,6 +3,23 @@
 All notable changes to this project will be documented in this file.
 See [Conventional Commits](https://conventionalcommits.org) for commit guidelines.
 
+# [2.2.0](https://github.com/kiva/kv-ui-elements/compare/@kiva/kv-loan-filters@2.1.0...@kiva/kv-loan-filters@2.2.0) (2026-12-14)
+
+
+### Bug Fixes
+
+* **kv-loan-filters:** keep activity chips from throwing on unvalidated state ([183256a](https://github.com/kiva/kv-ui-elements/commit/183256a2695d03c3d9374f698a3c918867e7750f))
+* **kv-loan-filters:** stop listing activity as a param lend/filter can't handle ([70f1026](https://github.com/kiva/kv-ui-elements/commit/70f10265244f5d336ed571bc4f4f4215aecd2730))
+
+
+### Features
+
+* **kv-loan-filters:** read the activity URL param as a pass-through filter ([d81afa9](https://github.com/kiva/kv-ui-elements/commit/d81afa909fa282d26175e61935606b4aeea99301))
+
+
+
+
+
 # [2.1.0](https://github.com/kiva/kv-ui-elements/compare/@kiva/kv-loan-filters@2.0.0...@kiva/kv-loan-filters@2.1.0) (2026-11-20)
 
 
