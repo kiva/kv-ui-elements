@@ -1,3 +1,5 @@
+import { getIntegersFromQueryParam, getValidatedIntegers } from './passThroughUtils';
+
 export const facetsKey = 'activityId';
 
 export const stateKey = 'activityId';
@@ -24,17 +26,22 @@ export default {
 	// eslint-disable-next-line @typescript-eslint/no-unused-vars, @typescript-eslint/no-explicit-any
 	getOptions: (allFacets: any = {}, filteredFacets: any = {}) => ([]),
 	showSavedSearch: () => (false),
-	getFilterChips: () => ([]),
-	getRemovedFacet: () => ({}),
+	getFilterChips: (loanSearchState, allFacets) => (loanSearchState?.activityId ?? []).flatMap((id) => {
+		const facet = allFacets?.activityFacets?.find((f) => f?.id === id);
+		return facet ? [{ id: facet.id, name: facet.name }] : [];
+	}),
+	getRemovedFacet: (loanSearchState, facet) => ({
+		activityId: (loanSearchState?.activityId ?? []).filter((id) => id !== facet?.id),
+	}),
 	getSavedSearch: () => ({}),
 	getFlssFilter: (loanSearchState) => ({
 		...(loanSearchState?.activityId?.length && { activityId: { any: loanSearchState.activityId } }),
 	}),
 	getValidatedSearchState: (loanSearchState) => ({
-		// Don't worry about validating activity ID filter for now against available facets
-		// We don't display the filter in the UI and only use it for a small number of categories
-		activityId: Array.isArray(loanSearchState?.activityId) ? loanSearchState.activityId : [],
+		activityId: getValidatedIntegers(loanSearchState?.activityId),
 	}),
-	getFilterFromQuery: () => ({}),
-	getQueryFromFilter: () => ({}),
+	getFilterFromQuery: (query) => ({ activityId: getIntegersFromQueryParam(query?.activity) }),
+	getQueryFromFilter: (loanSearchState) => ({
+		...(loanSearchState?.activityId?.length && { activity: loanSearchState.activityId.join() }),
+	}),
 };
