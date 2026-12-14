@@ -56,6 +56,10 @@ describe('activities.ts', () => {
 				expect(activities.getFilterChips({ activityId: [61] }, undefined)).toEqual([]);
 				expect(activities.getFilterChips(undefined, allFacets)).toEqual([]);
 			});
+
+			it('should handle unvalidated state that is not an array', () => {
+				expect(activities.getFilterChips({ activityId: { none: [61] } }, allFacets)).toEqual([]);
+			});
 		});
 
 		describe('getRemovedFacet', () => {

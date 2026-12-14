@@ -26,7 +26,9 @@ export default {
 	// eslint-disable-next-line @typescript-eslint/no-unused-vars, @typescript-eslint/no-explicit-any
 	getOptions: (allFacets: any = {}, filteredFacets: any = {}) => ([]),
 	showSavedSearch: () => (false),
-	getFilterChips: (loanSearchState, allFacets) => (loanSearchState?.activityId ?? []).flatMap((id) => {
+	getFilterChips: (loanSearchState, allFacets) => (
+		Array.isArray(loanSearchState?.activityId) ? loanSearchState.activityId : []
+	).flatMap((id) => {
 		const facet = allFacets?.activityFacets?.find((f) => f?.id === id);
 		return facet ? [{ id: facet.id, name: facet.name }] : [];
 	}),
