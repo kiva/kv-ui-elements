@@ -24,7 +24,6 @@ describe('queryParamUtils.ts', () => {
 
 	describe('hasExcludedQueryParams', () => {
 		it('should return true', () => {
-			expect(hasExcludedQueryParams({ activity: [] })).toBe(true);
 			expect(hasExcludedQueryParams({ city_state: [] })).toBe(true);
 			expect(hasExcludedQueryParams({ loanTags: [] })).toBe(true);
 			expect(hasExcludedQueryParams({ state: [] })).toBe(true);
@@ -33,6 +32,7 @@ describe('queryParamUtils.ts', () => {
 
 		it('should return false', () => {
 			expect(hasExcludedQueryParams({ test: [] })).toBe(false);
+			expect(hasExcludedQueryParams({ activity: '61' })).toBe(false);
 		});
 	});
 

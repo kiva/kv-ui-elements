@@ -9,7 +9,6 @@ import filterUtils from './filterUtils';
 export const hasExcludedQueryParams = (query) => {
 	// Handle temporary query param exclusions
 	const excludedParams = [
-		'activity',
 		'city_state',
 		'loanTags',
 		'state',
