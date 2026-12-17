@@ -90,18 +90,22 @@ KvToast does not position itself; wrap it in a fixed container, such as one pinn
 
 ### Sizes and Colors
 
-- **Container**: 16px corner radius, light background, and a shadow (`tw-rounded tw-bg-secondary tw-shadow`)
+- **Container**: 16px corner radius and a shadow (`tw-rounded tw-shadow`). The background is set by the message type (see below), and the close button sits on the same background
 - **Icon column**: At least 40px wide (`tw-min-w-5`), and grows to fit a custom icon
 - **Type icon**: 20px (`tw-w-2.5 tw-h-2.5`); the Kiva logo is 16 × 24px
 - **Message**: 8px horizontal and 16px vertical padding (`tw-px-1 tw-py-2`)
 - **Close button**: 40px wide (`tw-w-5`), with a 20px icon
 
-The message type sets the icon column's color and icon:
+The message type sets the body color, the icon column's color, and the icon:
 
-- **`confirmation`** (default): `tw-bg-brand tw-text-white`, check circle icon
-- **`warning`**: `tw-bg-caution tw-text-primary`, alert icon
-- **`error`**: `tw-bg-danger tw-text-primary-inverse`, alert circle icon
-- **`kiva-logo`**: `tw-bg-brand tw-text-white`, Kiva logo
+| Type | Body | Icon column | Icon |
+| --- | --- | --- | --- |
+| `confirmation` (default) | `tw-bg-secondary` (#EDF4F1) | `tw-bg-brand tw-text-white` | Check circle |
+| `warning` | `tw-bg-marigold-1` (#F8F2E6) | `tw-bg-marigold tw-text-caution` (#F4B539) | Alert |
+| `error` | `tw-bg-desert-rose-1` (#F9F0EF) | `tw-bg-desert-rose tw-text-white` (#C45F4F) | Alert circle |
+| `kiva-logo` | `tw-bg-secondary` (#EDF4F1) | `tw-bg-brand tw-text-white` | Kiva logo |
+
+Every type icon meets the 3:1 contrast minimum for graphics: white on the brand column (3.0:1), dark caution on the warning column (6.11:1), and white on the error column (4.12:1). Warning and error use static palette colors, so they look the same in every theme.
 
 ---
 

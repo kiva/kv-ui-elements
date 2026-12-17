@@ -21,11 +21,11 @@
 						class="
 							tw-rounded tw-overflow-hidden
 							tw-flex
-							tw-bg-secondary
 							tw-mx-auto
 							tw-w-full md:tw-w-max md:tw-max-w-full md:tw-min-w-1/2
 							tw-shadow
 						"
+						:class="bodyClass"
 					>
 						<div
 							class="
@@ -39,8 +39,8 @@
 									messageType === '' || messageType === 'confirmation' ||
 									messageType === 'kiva-logo'
 								),
-								'tw-bg-danger tw-text-primary-inverse' : messageType === 'error',
-								'tw-bg-caution tw-text-primary' : messageType === 'warning',
+								'tw-bg-desert-rose tw-text-white' : messageType === 'error',
+								'tw-bg-marigold tw-text-caution' : messageType === 'warning',
 							}"
 						>
 							<!-- @slot Replaces the message type's icon in the colored column -->
@@ -95,7 +95,6 @@
 								tw-flex-shrink-0
 								tw-flex
 								tw-items-center tw-justify-center
-								tw-bg-secondary
 								hover:tw-text-action-highlight
 							"
 							@click="close"
@@ -167,6 +166,18 @@ export default {
 			return mdiCheckCircle;
 		});
 
+		// Body color by message type. Static palette colors (Ecosystem 2026
+		// "Alias - Component Color") so the toast doesn't change with the theme.
+		const bodyClass = computed(() => {
+			if (messageType.value === 'error') {
+				return 'tw-bg-desert-rose-1'; // surface/urgent
+			}
+			if (messageType.value === 'warning') {
+				return 'tw-bg-marigold-1'; // surface/caution-subtle
+			}
+			return 'tw-bg-secondary';
+		});
+
 		const msToDisplayToast = computed(() => {
 			const MINIMUM_MS = 5000;
 			const MS_PER_CHARACTER = 100;
@@ -214,6 +225,7 @@ export default {
 			persist,
 			timeout,
 			icon,
+			bodyClass,
 			msToDisplayToast,
 			close,
 			show,

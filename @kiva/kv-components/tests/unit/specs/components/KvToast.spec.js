@@ -16,4 +16,22 @@ describe('KvToast', () => {
 
 		expect(await findByTestId('custom-icon')).toBeDefined();
 	});
+
+	it.each([
+		['confirmation', 'tw-bg-secondary'],
+		['warning', 'tw-bg-marigold-1'],
+		['error', 'tw-bg-desert-rose-1'],
+	])('uses the %s body color', async (type, bodyClass) => {
+		const TestComponent = {
+			template: '<KvToast ref="toast" />',
+			components: { KvToast },
+			mounted() {
+				this.$refs.toast.show('Test message', type, true);
+			},
+		};
+		const { findByText } = render(TestComponent);
+		const messageEl = await findByText('Test message');
+
+		expect(messageEl.closest('.tw-rounded').classList).toContain(bodyClass);
+	});
 });
