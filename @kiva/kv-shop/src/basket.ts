@@ -1,6 +1,7 @@
 import { gql, type ApolloClient } from '@apollo/client/core';
 import { getCookieValue, setCookieValue } from './util/cookie';
 import { parseShopError } from './shopError';
+import { BASKET_EXPIRED_CODES } from './basketErrors';
 
 export function getBasketID() {
 	return getCookieValue('kvbskt');
@@ -41,5 +42,5 @@ export async function createBasket(apollo: ApolloClient<any>): Promise<string | 
 
 export function hasBasketExpired(error) {
 	const errorCode = error?.code ?? error?.extensions?.code ?? error?.name ?? '';
-	return ['shop.invalidBasketId', 'shop.basketRequired', 'shop.alreadyCheckedOut'].includes(errorCode);
+	return BASKET_EXPIRED_CODES.includes(errorCode);
 }
