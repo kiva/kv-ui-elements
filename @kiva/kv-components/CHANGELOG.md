@@ -3,6 +3,17 @@
 All notable changes to this project will be documented in this file.
 See [Conventional Commits](https://conventionalcommits.org) for commit guidelines.
 
+# [13.6.0](https://github.com/kiva/kv-ui-elements/compare/@kiva/kv-components@13.5.0...@kiva/kv-components@13.6.0) (2026-12-18)
+
+
+### Features
+
+* **kv-components:** update KvToast colors to Ecosystem 2026 ([2c0d111](https://github.com/kiva/kv-ui-elements/commit/2c0d1115458203d5ce947b8886873985df0d3630))
+
+
+
+
+
 # [13.5.0](https://github.com/kiva/kv-ui-elements/compare/@kiva/kv-components@13.4.0...@kiva/kv-components@13.5.0) (2026-12-09)
 
 
