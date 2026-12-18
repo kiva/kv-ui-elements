@@ -55,5 +55,15 @@ describe('searchStateUtils.ts', () => {
 
 			expect(apollo.mutate).toHaveBeenCalledTimes(0);
 		});
+
+		it('should pass the caller context to the mutation', async () => {
+			(filterUtils.filters.regions.getValidatedSearchState as jest.Mock).mockReturnValueOnce({ a: 'aa' });
+			(filterUtils.filters.tags.getValidatedSearchState as jest.Mock).mockReturnValueOnce({ b: 'bb' });
+			const context = { handledErrors: 'api.unknown' };
+
+			await updateSearchState(apollo, mutation, mockState, mockAllFacets, FLSS_QUERY_TYPE, {}, context);
+
+			expect(apollo.mutate).toHaveBeenCalledWith(expect.objectContaining({ context }));
+		});
 	});
 });
