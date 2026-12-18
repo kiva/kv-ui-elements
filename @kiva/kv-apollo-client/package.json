@@ -1,0 +1,76 @@
+{
+  "name": "@kiva/kv-apollo-client",
+  "version": "1.0.0",
+  "type": "module",
+  "publishConfig": {
+    "access": "public"
+  },
+  "main": "dist/index.cjs",
+  "module": "dist/index.js",
+  "types": "dist/index.d.ts",
+  "files": [
+    "dist"
+  ],
+  "exports": {
+    ".": {
+      "types": "./dist/index.d.ts",
+      "require": "./dist/index.cjs",
+      "import": "./dist/index.js"
+    },
+    "./links/errorReporting": {
+      "types": "./dist/links/errorReporting.d.ts",
+      "require": "./dist/links/errorReporting.cjs",
+      "import": "./dist/links/errorReporting.js"
+    },
+    "./reporters/sentry": {
+      "types": "./dist/reporters/sentry.d.ts",
+      "require": "./dist/reporters/sentry.cjs",
+      "import": "./dist/reporters/sentry.js"
+    },
+    "./reporters/console": {
+      "types": "./dist/reporters/console.d.ts",
+      "require": "./dist/reporters/console.cjs",
+      "import": "./dist/reporters/console.js"
+    }
+  },
+  "sideEffects": false,
+  "scripts": {
+    "build": "tsup src/index.ts src/links/errorReporting.ts src/reporters/sentry.ts src/reporters/console.ts --format cjs,esm --dts --clean",
+    "lint": "eslint --ext .ts ./src",
+    "test": "vitest run"
+  },
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/kiva/kv-ui-elements.git"
+  },
+  "bugs": {
+    "url": "https://github.com/kiva/kv-ui-elements/issues"
+  },
+  "homepage": "https://github.com/kiva/kv-ui-elements/tree/main/%40kiva/kv-apollo-client#readme",
+  "peerDependencies": {
+    "@apollo/client": "3.x",
+    "@sentry/vue": "9.x"
+  },
+  "peerDependenciesMeta": {
+    "@sentry/vue": {
+      "optional": true
+    }
+  },
+  "devDependencies": {
+    "@apollo/client": "^3.14.1",
+    "@sentry/vue": "^9.47.2"
+  },
+  "typesVersions": {
+    "*": {
+      "links/errorReporting": [
+        "./dist/links/errorReporting.d.ts"
+      ],
+      "reporters/sentry": [
+        "./dist/reporters/sentry.d.ts"
+      ],
+      "reporters/console": [
+        "./dist/reporters/console.d.ts"
+      ]
+    }
+  }
+}
