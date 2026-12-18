@@ -1,10 +1,11 @@
-import { gql, type ApolloClient } from '@apollo/client/core';
+import { gql, type ApolloClient, type DefaultContext } from '@apollo/client/core';
 import { poll } from './util/poll';
 import { getVisitorID } from './util/visitorId';
 
 export interface GetCheckoutStatusOptions {
 	apollo: ApolloClient<any>,
 	transactionSagaId: string,
+	context?: DefaultContext,
 }
 
 export interface CheckoutStatusQueryResult {
@@ -15,7 +16,7 @@ export interface CheckoutStatusQueryResult {
 }
 
 export async function getCheckoutStatus(
-	{ apollo, transactionSagaId }: GetCheckoutStatusOptions,
+	{ apollo, transactionSagaId, context }: GetCheckoutStatusOptions,
 ): Promise<CheckoutStatusQueryResult> {
 	return apollo.query({
 		query: gql`
@@ -39,6 +40,7 @@ export async function getCheckoutStatus(
 			visitorId: getVisitorID(),
 		},
 		fetchPolicy: 'network-only',
+		context,
 	});
 }
 
@@ -72,18 +74,21 @@ export interface PollForCheckoutStatusOptions extends GetCheckoutStatusOptions {
  * @param transactionId
  * @param interval How often to poll
  * @param timeout How long to allow polling to continue
+ * @param context Apollo context passed to each checkoutStatus query
  */
 export async function pollForFinishedCheckout({
 	apollo,
 	transactionSagaId,
 	interval = 1000,
 	timeout = 60000,
+	context,
 }: PollForCheckoutStatusOptions) {
 	return poll<CheckoutStatusQueryResult>(
 		// function to poll
 		() => getCheckoutStatus({
 			apollo,
 			transactionSagaId,
+			context,
 		}),
 		// function to check for completed status
 		(result: CheckoutStatusQueryResult) => {

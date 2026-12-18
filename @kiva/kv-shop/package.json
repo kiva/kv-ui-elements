@@ -52,5 +52,8 @@
         "braintree-web-drop-in": "1.x",
         "numeral": "2.x",
         "vue": "3.x"
+    },
+    "dependencies": {
+        "@kiva/kv-apollo-client": "^1.0.0"
     }
 }

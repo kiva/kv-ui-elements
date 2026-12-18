@@ -1,8 +1,8 @@
-import { gql } from '@apollo/client/core';
+import { gql, type DefaultContext } from '@apollo/client/core';
 import type { PaymentMethodPayload } from 'braintree-web-drop-in';
 import { parseShopError, ShopError } from './shopError';
 
-export async function checkSubscriptionStatus(apollo: any) {
+export async function checkSubscriptionStatus(apollo: any, context?: DefaultContext) {
 	const { data: subsData } = await apollo.query({
 		query: gql`query subscriptionStatus{
 			my {
@@ -16,6 +16,7 @@ export async function checkSubscriptionStatus(apollo: any) {
 				}
 			}
 		}`,
+		context,
 	});
 	if (!subsData?.my?.id) {
 		throw new ShopError({ code: 'api.authenticationRequired' }, 'You must be logged in to continue.');
@@ -37,6 +38,7 @@ export interface SubscriptionCheckoutOptions {
 	dayOfMonth?: number,
 	donateAmount: string,
 	paymentMethod: PaymentMethodPayload,
+	context?: DefaultContext,
 }
 
 export async function executeNewSubscriptionCheckout({
@@ -45,6 +47,7 @@ export async function executeNewSubscriptionCheckout({
 	dayOfMonth = (new Date()).getDate(),
 	donateAmount,
 	paymentMethod,
+	context,
 }: SubscriptionCheckoutOptions) {
 	// check that amounts are properly formatted (e.g. 1000.00)
 	const amountRegex = new RegExp(/^\d+\.\d{2}$/);
@@ -55,7 +58,7 @@ export async function executeNewSubscriptionCheckout({
 	}
 
 	// check eligibility
-	await checkSubscriptionStatus(apollo);
+	await checkSubscriptionStatus(apollo, context);
 
 	// get payment method details
 	const { deviceData, nonce } = paymentMethod;
@@ -93,6 +96,7 @@ export async function executeNewSubscriptionCheckout({
 					}
 				}
 			}`,
+			context,
 		});
 
 		if (result?.error || result?.errors?.length) {

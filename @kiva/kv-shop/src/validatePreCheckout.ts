@@ -1,4 +1,4 @@
-import { gql, type ApolloClient } from '@apollo/client/core';
+import { gql, type ApolloClient, type DefaultContext } from '@apollo/client/core';
 import { callShopMutation } from './shopQueries';
 import { getVisitorID } from './util/visitorId';
 import { ShopError, parseShopError } from './shopError';
@@ -38,6 +38,7 @@ export interface ValidatePreCheckoutOptions {
 	emailAddress?: string,
 	emailOptIn?: boolean,
 	valetInviter?: ValetInviter,
+	context?: DefaultContext,
 }
 
 export async function validatePreCheckout({
@@ -45,9 +46,11 @@ export async function validatePreCheckout({
 	emailAddress,
 	emailOptIn,
 	valetInviter,
+	context,
 }: ValidatePreCheckoutOptions) {
 	const data = await callShopMutation<ValidatePreCheckoutData>(apollo, {
 		mutation: validatePreCheckoutMutation,
+		context,
 		variables: {
 			visitorId: getVisitorID(),
 			email: emailAddress,

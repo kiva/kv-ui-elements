@@ -1,4 +1,4 @@
-import { gql, type ApolloClient } from '@apollo/client/core';
+import { gql, type ApolloClient, type DefaultContext } from '@apollo/client/core';
 import { getVisitorID } from './util/visitorId';
 import { parseShopError } from './shopError';
 
@@ -21,6 +21,7 @@ export interface AddGivingFundOptions {
 	userId?: string,
 	organizationId?: string,
 	fundTarget: string,
+	context?: DefaultContext,
 }
 
 export async function addGivingFund({
@@ -28,6 +29,7 @@ export async function addGivingFund({
 	fundTarget,
 	userId,
 	organizationId,
+	context,
 }: AddGivingFundOptions) {
 	const fund = {
 		userId,
@@ -39,6 +41,7 @@ export async function addGivingFund({
 	// call mutation, return AddGivingFundData type
 	const result = await apollo.mutate({
 		mutation: addGivingFundMutation,
+		context,
 		variables: {
 			fund,
 		},
@@ -72,6 +75,7 @@ export interface AddCustomGivingFundOptions {
 	name?: string,
 	userId?: string,
 	organizationId?: string,
+	context?: DefaultContext,
 }
 
 export async function addCustomGivingFund({
@@ -80,6 +84,7 @@ export async function addCustomGivingFund({
 	name,
 	userId,
 	organizationId,
+	context,
 }: AddCustomGivingFundOptions) {
 	const fund = {
 		userId,
@@ -92,6 +97,7 @@ export async function addCustomGivingFund({
 	// call mutation, return AddCustomGivingFundData type
 	const result = await apollo.mutate({
 		mutation: addCustomGivingFundMutation,
+		context,
 		variables: {
 			fund,
 		},

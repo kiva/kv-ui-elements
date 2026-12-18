@@ -1,4 +1,4 @@
-import { gql, type ApolloClient } from '@apollo/client/core';
+import { gql, type ApolloClient, type DefaultContext } from '@apollo/client/core';
 import { callShopMutation } from './shopQueries';
 import { getVisitorID } from './util/visitorId';
 
@@ -41,11 +41,13 @@ export interface TrackTransactionData {
 export interface TrackTransactionOptions {
 	apollo: ApolloClient<any>,
 	transactionId: number,
+	context?: DefaultContext,
 }
 
 export async function trackTransactionEvent({
 	apollo,
 	transactionId,
+	context,
 }: TrackTransactionOptions) {
 	if (!transactionId) {
 		// exit if missing transaction id
@@ -59,6 +61,7 @@ export async function trackTransactionEvent({
 
 	const data = await callShopMutation<TrackTransactionData>(apollo, {
 		mutation: trackTransactionMutation,
+		context,
 		variables: {
 			campaign: null,
 			campaignContent: null,

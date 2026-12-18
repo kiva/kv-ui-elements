@@ -1,4 +1,9 @@
-import { gql, type ApolloClient, type WatchQueryFetchPolicy } from '@apollo/client/core';
+import {
+	gql,
+	type ApolloClient,
+	type DefaultContext,
+	type WatchQueryFetchPolicy,
+} from '@apollo/client/core';
 import { watchShopQuery } from './shopQueries';
 
 export const basketTotalsQuery = gql`query basketTotals($basketId: String) {
@@ -63,6 +68,7 @@ export interface BasketTotalsData {
 
 export interface WatchBasketTotalsOptions {
 	fetchPolicy?: WatchQueryFetchPolicy,
+	context?: DefaultContext,
 }
 
 export function watchBasketTotals(apollo: ApolloClient<any>, options: WatchBasketTotalsOptions = {}) {

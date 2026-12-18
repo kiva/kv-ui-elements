@@ -1,4 +1,4 @@
-import { gql, type ApolloClient } from '@apollo/client/core';
+import { gql, type ApolloClient, type DefaultContext } from '@apollo/client/core';
 import { trackTransaction } from '@kiva/kv-analytics';
 import numeral from 'numeral';
 import type { DropInWrapper } from './useBraintreeDropIn';
@@ -26,7 +26,7 @@ interface CreditAmountNeededData {
 	} | null,
 }
 
-async function creditAmountNeeded(apollo: ApolloClient<any>): Promise<string|null> {
+async function creditAmountNeeded(apollo: ApolloClient<any>, context?: DefaultContext): Promise<string|null> {
 	const data = await callShopQuery<CreditAmountNeededData>(apollo, {
 		query: gql`
 			query creditAmountNeeded($basketId: String) {
@@ -42,6 +42,7 @@ async function creditAmountNeeded(apollo: ApolloClient<any>): Promise<string|nul
 			}
 		`,
 		fetchPolicy: 'network-only',
+		context,
 	}, 0);
 	return data?.shop?.basket?.totals?.creditAmountNeeded;
 }
@@ -87,9 +88,10 @@ interface CheckoutData {
 	} | null,
 }
 
-function creditCheckout(apollo: ApolloClient<any>) {
+function creditCheckout(apollo: ApolloClient<any>, context?: DefaultContext) {
 	return callShopMutation<CheckoutData>(apollo, {
 		mutation: creditCheckoutMutation,
+		context,
 		variables: {
 			visitorId: getVisitorID(),
 		},
@@ -100,6 +102,7 @@ interface DepositCheckoutOptions {
 	apollo: ApolloClient<any>,
 	braintree: DropInWrapper,
 	amount: string,
+	context?: DefaultContext,
 }
 
 interface DepositCheckoutResult {
@@ -111,6 +114,7 @@ async function depositCheckout({
 	apollo,
 	braintree,
 	amount,
+	context,
 }: DepositCheckoutOptions): Promise<DepositCheckoutResult> {
 	try {
 		const paymentMethod = await braintree.requestPaymentMethod();
@@ -126,6 +130,7 @@ async function depositCheckout({
 			paymentType: type,
 			mutation: callShopMutation<CheckoutData>(apollo, {
 				mutation: depositCheckoutMutation,
+				context,
 				variables: {
 					nonce,
 					amount,
@@ -144,6 +149,7 @@ async function trackSuccess(
 	apollo: ApolloClient<any>,
 	checkoutId: string,
 	paymentType: string,
+	context?: DefaultContext,
 ) {
 	try {
 		// get transaction data
@@ -151,6 +157,7 @@ async function trackSuccess(
 			apollo,
 			checkoutId,
 			paymentType,
+			context,
 		);
 
 		// track transaction
@@ -177,6 +184,7 @@ export interface OneTimeCheckoutOptions {
 	emailOptIn?: boolean,
 	valetInviter?: ValetInviter,
 	deactivateRedirect?: boolean,
+	context?: DefaultContext,
 }
 
 export async function executeOneTimeCheckout({
@@ -186,6 +194,7 @@ export async function executeOneTimeCheckout({
 	emailOptIn,
 	valetInviter,
 	deactivateRedirect,
+	context,
 }: OneTimeCheckoutOptions) {
 	// do pre-checkout validation
 	// TODO: promo guest checkout validation
@@ -194,9 +203,10 @@ export async function executeOneTimeCheckout({
 		emailAddress,
 		emailOptIn,
 		valetInviter,
+		context,
 	});
 
-	const creditNeeded = await creditAmountNeeded(apollo);
+	const creditNeeded = await creditAmountNeeded(apollo, context);
 	const creditRequired = numeral(creditNeeded).value() > 0;
 
 	if (creditRequired && !braintree) {
@@ -211,11 +221,12 @@ export async function executeOneTimeCheckout({
 			apollo,
 			braintree,
 			amount: creditNeeded,
+			context,
 		});
 		paymentType = checkoutResult.paymentType;
 		data = await checkoutResult.mutation;
 	} else {
-		data = await creditCheckout(apollo);
+		data = await creditCheckout(apollo, context);
 	}
 	const transactionId = data?.shop?.transactionId;
 
@@ -224,6 +235,7 @@ export async function executeOneTimeCheckout({
 		apollo,
 		transactionSagaId: transactionId,
 		timeout: 300000, // five minutes
+		context,
 	});
 
 	// handle errors
@@ -233,7 +245,7 @@ export async function executeOneTimeCheckout({
 
 	// track success
 	const checkoutId = result.data?.checkoutStatus?.receipt?.checkoutId;
-	await trackSuccess(apollo, checkoutId, paymentType);
+	await trackSuccess(apollo, checkoutId, paymentType, context);
 
 	// if redirect is deactivated, return transaction result
 	if (deactivateRedirect) {
@@ -274,6 +286,7 @@ export interface OneTimeCheckoutForGivingFundOptions {
 	name?: string,
 	userId?: string,
 	useKivaCredit?: boolean,
+	context?: DefaultContext,
 }
 
 // Execute a one-time checkout for a giving fund
@@ -291,12 +304,14 @@ export async function executeOneTimeCheckoutForGivingFund({
 	name,
 	userId,
 	useKivaCredit = true,
+	context,
 }: OneTimeCheckoutForGivingFundOptions): Promise<OneTimeCheckoutForGivingFundResult> {
 	// do pre-checkout validation
 	await validatePreCheckout({
 		apollo,
 		emailAddress,
 		emailOptIn,
+		context,
 	});
 
 	// Exactly one of fundTarget / savedSearchId is required to identify the fund.
@@ -316,12 +331,14 @@ export async function executeOneTimeCheckoutForGivingFund({
 			savedSearchId,
 			name,
 			userId: userId ? `${userId}` : undefined,
+			context,
 		})
 		: await addGivingFund({
 			apollo,
 			// guaranteed present by the runtime guard above when savedSearchId is absent
 			fundTarget: fundTarget as string,
 			userId: userId ? `${userId}` : undefined,
+			context,
 		});
 
 	const metadata = `campaignId: ${givingFundResult.id}`;
@@ -330,14 +347,15 @@ export async function executeOneTimeCheckoutForGivingFund({
 		amount,
 		metadata,
 		apollo,
+		context,
 	});
 
 	// Default is to use Kiva credit for checkout so no need to add it, only remove it.
 	if (!useKivaCredit) {
-		await removeKivaCredit(apollo);
+		await removeKivaCredit(apollo, context);
 	}
 
-	const creditNeeded = await creditAmountNeeded(apollo);
+	const creditNeeded = await creditAmountNeeded(apollo, context);
 	const creditRequired = numeral(creditNeeded).value() > 0;
 
 	if (creditRequired && !braintree) {
@@ -352,11 +370,12 @@ export async function executeOneTimeCheckoutForGivingFund({
 			apollo,
 			braintree,
 			amount: creditNeeded,
+			context,
 		});
 		paymentType = checkoutResult.paymentType;
 		data = await checkoutResult.mutation;
 	} else {
-		data = await creditCheckout(apollo);
+		data = await creditCheckout(apollo, context);
 	}
 	const transactionId = data?.shop?.transactionId;
 
@@ -365,6 +384,7 @@ export async function executeOneTimeCheckoutForGivingFund({
 		apollo,
 		transactionSagaId: transactionId,
 		timeout: 300000, // five minutes
+		context,
 	});
 
 	// handle errors
@@ -374,7 +394,7 @@ export async function executeOneTimeCheckoutForGivingFund({
 
 	// track success
 	const checkoutId = result.data?.checkoutStatus?.receipt?.checkoutId;
-	await trackSuccess(apollo, checkoutId, paymentType);
+	await trackSuccess(apollo, checkoutId, paymentType, context);
 
 	// return transaction result
 	// combining checkout status and donation result and giving fund result

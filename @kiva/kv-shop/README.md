@@ -101,8 +101,14 @@ const checkout = useOneTimeCheckout({
 
 Options: `valetInviter`, `deactivateRedirect`, `failedValidationRedirect` (optional path for a guest whose
 email already has an account; by default `onError` receives the `shop.failedCheckoutValidation` error and
-the host decides where to route). `watchBasketTotals(apollo, { fetchPolicy })` is exported for hosts that
+the host decides where to route). `watchBasketTotals(apollo, { fetchPolicy, context })` is exported for hosts that
 watch the basket on their own.
+
+## Apollo context
+
+Every exported function that makes Apollo calls, except the `useOneTimeCheckout` composable, accepts an Apollo context and passes it to each call it makes, so a caller's `handledErrors` for `@kiva/kv-apollo-client`'s error-reporting link reaches those calls. A function that takes an options object accepts it as `context`, a function that takes Apollo options (`applyPromoCredit`, `removePromoCredit`, `getPromoFromBasket`) reads `options.context`, and a function that takes positional arguments accepts it as its last argument, for example `createBasket(apollo, context)` and `getReceiptTotals(apollo, checkoutId, context)`.
+
+While retries remain, `callShopMutation` and `callShopQuery` combine the context's `handledErrors` with the basket-expired codes they retry, and the FTD lookup in `getCheckoutTrackingData` combines it with `api.authenticationRequired`.
 
 ## Lint
 
