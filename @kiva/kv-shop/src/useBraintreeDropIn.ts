@@ -1,5 +1,5 @@
 /* eslint-disable @typescript-eslint/ban-ts-comment */
-import { gql } from '@apollo/client/core';
+import { gql, type DefaultContext } from '@apollo/client/core';
 import numeral from 'numeral';
 import { ref, type Ref } from 'vue';
 import type { ApplePayPaymentRequest } from 'braintree-web';
@@ -25,7 +25,7 @@ export const defaultPaymentTypes = ['paypal', 'card', 'applePay', 'googlePay'] a
  * @param apollo ApolloClient
  * @returns client token
  */
-export async function getClientToken(apollo: any) {
+export async function getClientToken(apollo: any, context?: DefaultContext) {
 	const { data, error, errors } = await apollo.query({
 		query: gql`query getClientToken {
 			shop {
@@ -33,6 +33,7 @@ export async function getClientToken(apollo: any) {
 				getClientToken(useCustomerId: true)
 			}
 		}`,
+		context,
 	});
 
 	if (error || errors?.length) {

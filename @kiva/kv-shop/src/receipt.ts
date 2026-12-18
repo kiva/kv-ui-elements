@@ -1,10 +1,16 @@
 /* eslint-disable no-underscore-dangle */
-import { gql, type ApolloClient, type ApolloQueryResult } from '@apollo/client/core';
+import {
+	gql,
+	type ApolloClient,
+	type ApolloQueryResult,
+	type DefaultContext,
+} from '@apollo/client/core';
+import { combineHandledErrors } from '@kiva/kv-apollo-client';
 import { resolveFTDStatus, type FTDLookupResult, type TransactionData } from '@kiva/kv-analytics';
 import { getCookieValue } from './util/cookie';
 import { getVisitorID } from './util/visitorId';
 
-async function getFTDLookup(apollo: ApolloClient<any>): Promise<FTDLookupResult | null> {
+async function getFTDLookup(apollo: ApolloClient<any>, context?: DefaultContext): Promise<FTDLookupResult | null> {
 	return apollo.query({
 		query: gql`
 			query ftdStatus {
@@ -22,6 +28,10 @@ async function getFTDLookup(apollo: ApolloClient<any>): Promise<FTDLookupResult 
 		// already, so the lookup always goes to the network.
 		errorPolicy: 'all',
 		fetchPolicy: 'network-only',
+		context: {
+			...context,
+			handledErrors: combineHandledErrors('api.authenticationRequired', context?.handledErrors),
+		},
 	}).catch(() => null); // FTD status is optional, so a failed lookup mustn't drop the purchase tracking
 }
 
@@ -46,7 +56,11 @@ interface ReceiptItemsData {
 	} | null,
 }
 
-export async function getReceiptItems(apollo: ApolloClient<any>, checkoutId: number): Promise<ReceiptItem[]> {
+export async function getReceiptItems(
+	apollo: ApolloClient<any>,
+	checkoutId: number,
+	context?: DefaultContext,
+): Promise<ReceiptItem[]> {
 	return new Promise((resolve, reject) => {
 		const limit = 100;
 		let offset = 0;
@@ -81,6 +95,7 @@ export async function getReceiptItems(apollo: ApolloClient<any>, checkoutId: num
 				limit,
 				offset,
 			},
+			context,
 		});
 
 		let items: ReceiptItem[] = [];
@@ -113,7 +128,7 @@ export async function getReceiptItems(apollo: ApolloClient<any>, checkoutId: num
 	});
 }
 
-export async function getReceiptTotals(apollo: ApolloClient<any>, checkoutId: number) {
+export async function getReceiptTotals(apollo: ApolloClient<any>, checkoutId: number, context?: DefaultContext) {
 	const result = await apollo.query({
 		query: gql`
 			query receiptTotals($checkoutId: Int, $visitorId: String) {
@@ -139,6 +154,7 @@ export async function getReceiptTotals(apollo: ApolloClient<any>, checkoutId: nu
 			checkoutId,
 			visitorId: getVisitorID(),
 		},
+		context,
 	});
 	return result.data?.shop?.receipt?.totals;
 }
@@ -147,12 +163,13 @@ export async function getCheckoutTrackingData(
 	apollo: ApolloClient<any>,
 	checkoutId: string,
 	paymentType: string,
+	context?: DefaultContext,
 ): Promise<TransactionData> {
 	const checkoutIdInt = parseInt(checkoutId, 10);
 	const [ftdLookup, items, totals] = await Promise.all([
-		getFTDLookup(apollo),
-		getReceiptItems(apollo, checkoutIdInt),
-		getReceiptTotals(apollo, checkoutIdInt),
+		getFTDLookup(apollo, context),
+		getReceiptItems(apollo, checkoutIdInt, context),
+		getReceiptTotals(apollo, checkoutIdInt, context),
 	]);
 
 	const loans = items.filter((item) => item.__typename === 'LoanReservation');

@@ -38,6 +38,7 @@
     "devDependencies": {
         "@apollo/client": "^3.13.1",
         "@kiva/kv-analytics": "^1.8.0",
+        "@kiva/kv-apollo-client": "^1.0.0",
         "@kiva/kv-components": "^13.6.0",
         "@kiva/vite-plugin-vue-lib-css": "^2.0.0",
         "@types/braintree-web-drop-in": "^1.39.3",
@@ -48,6 +49,7 @@
     "peerDependencies": {
         "@apollo/client": "3.x",
         "@kiva/kv-analytics": "1.x",
+        "@kiva/kv-apollo-client": "1.x",
         "@kiva/kv-components": ">=5",
         "braintree-web-drop-in": "1.x",
         "numeral": "2.x",

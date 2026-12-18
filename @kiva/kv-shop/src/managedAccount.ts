@@ -120,6 +120,7 @@ export async function getPromoFromBasket(
 			}
 		`,
 		fetchPolicy: options?.fetchPolicy ?? 'network-only',
+		context: options?.context,
 	}, 0);
 	return data as ShopPromoCampaignData | null;
 }

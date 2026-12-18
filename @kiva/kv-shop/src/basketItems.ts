@@ -1,4 +1,4 @@
-import { gql, type ApolloClient } from '@apollo/client/core';
+import { gql, type ApolloClient, type DefaultContext } from '@apollo/client/core';
 import numeral from 'numeral';
 import { callShopMutation } from './shopQueries';
 
@@ -6,6 +6,7 @@ export interface SetTipDonationOptions {
 	amount: string | number,
 	metadata?: string | null,
 	apollo: ApolloClient<any>,
+	context?: DefaultContext,
 }
 
 export interface SetTipDonationData {
@@ -20,10 +21,16 @@ export interface SetTipDonationData {
 	} | null,
 }
 
-export async function setTipDonation({ amount, apollo, metadata }: SetTipDonationOptions) {
+export async function setTipDonation({
+	amount,
+	apollo,
+	metadata,
+	context,
+}: SetTipDonationOptions) {
 	const donationAmount = numeral(amount).format('0.00');
 	const data = await callShopMutation<SetTipDonationData>(apollo, {
 		awaitRefetchQueries: true,
+		context,
 		mutation: gql`mutation setTipDonation($price: Money!, $basketId: String, $metadata: String) {
 			shop (basketId: $basketId) {
 				id
@@ -83,6 +90,7 @@ export interface KivaCardInput {
 export interface AddKivaCardToBasketOptions {
 	kivaCard: KivaCardInput,
 	apollo: ApolloClient<any>,
+	context?: DefaultContext,
 }
 
 export interface AddKivaCardToBasketData {
@@ -92,10 +100,11 @@ export interface AddKivaCardToBasketData {
 	} | null,
 }
 
-export async function addKivaCardToBasket({ kivaCard, apollo }: AddKivaCardToBasketOptions) {
+export async function addKivaCardToBasket({ kivaCard, apollo, context }: AddKivaCardToBasketOptions) {
 	const giftAmount = numeral(kivaCard.giftAmount).format('0.00');
 	const data = await callShopMutation<AddKivaCardToBasketData>(apollo, {
 		awaitRefetchQueries: true,
+		context,
 		mutation: gql`mutation AddKivaCardToBasket($kivaCard: KivaCardInput!, $basketId: String) {
 			shop (basketId: $basketId) {
 				id
