@@ -16,6 +16,7 @@ describe('basketItem.ts', () => {
 			mutation: expect.anything(),
 			awaitRefetchQueries: true,
 			refetchQueries: expect.anything(),
+			context: expect.anything(),
 			variables: { basketId: '', price: '25.00' },
 		});
 		expect(donation).toEqual({ id: 123 });
@@ -28,6 +29,7 @@ describe('basketItem.ts', () => {
 			mutation: expect.anything(),
 			awaitRefetchQueries: true,
 			refetchQueries: expect.anything(),
+			context: expect.anything(),
 			variables: { basketId: '', price: '25.00', metadata: 'test metadata' },
 		});
 		expect(donation).toEqual({ id: 123 });
@@ -62,6 +64,7 @@ describe('basketItem.ts', () => {
 				mutation: expect.anything(),
 				awaitRefetchQueries: true,
 				refetchQueries: expect.anything(),
+				context: expect.anything(),
 				variables: {
 					basketId: '',
 					kivaCard: {
@@ -86,6 +89,7 @@ describe('basketItem.ts', () => {
 				mutation: expect.anything(),
 				awaitRefetchQueries: true,
 				refetchQueries: expect.anything(),
+				context: expect.anything(),
 				variables: {
 					basketId: '',
 					kivaCard: {
@@ -113,6 +117,7 @@ describe('basketItem.ts', () => {
 				mutation: expect.anything(),
 				awaitRefetchQueries: true,
 				refetchQueries: expect.anything(),
+				context: expect.anything(),
 				variables: {
 					basketId: '',
 					kivaCard: {
@@ -145,6 +150,7 @@ describe('basketItem.ts', () => {
 				mutation: expect.anything(),
 				awaitRefetchQueries: true,
 				refetchQueries: expect.anything(),
+				context: expect.anything(),
 				variables: {
 					basketId: '',
 					kivaCard: {
@@ -172,6 +178,7 @@ describe('basketItem.ts', () => {
 				mutation: expect.anything(),
 				awaitRefetchQueries: true,
 				refetchQueries: expect.anything(),
+				context: expect.anything(),
 				variables: {
 					basketId: '',
 					kivaCard: {
