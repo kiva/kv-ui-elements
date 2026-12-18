@@ -35,6 +35,23 @@ describe('getCheckoutTrackingData FTD status', () => {
 		document.cookie = 'kvu_db=; expires=Thu, 01 Jan 1970 00:00:00 GMT';
 	});
 
+	it('declares api.authenticationRequired handled on the FTD lookup', async () => {
+		const apollo = mockApollo({ ftdLookup: () => Promise.resolve(guestLookup), depositTotal: '5.00' });
+		await getCheckoutTrackingData(apollo, '123', 'card');
+		const ftdCall = apollo.query.mock.calls.find(([options]) => options.query.definitions[0].name.value === 'ftdStatus');
+		expect(ftdCall[0].context.handledErrors(guestLookup)).toEqual(guestLookup.errors);
+	});
+
+	it('combines the caller handledErrors with api.authenticationRequired on the FTD lookup', async () => {
+		const apollo = mockApollo({ ftdLookup: () => Promise.resolve(guestLookup), depositTotal: '5.00' });
+		const notFoundError = { message: 'Not found', extensions: { code: 'api.notFound' } };
+		const otherError = { message: 'Other', extensions: { code: 'api.unknown' } };
+		await getCheckoutTrackingData(apollo, '123', 'card', { handledErrors: 'api.notFound' });
+		const ftdCall = apollo.query.mock.calls.find(([options]) => options.query.definitions[0].name.value === 'ftdStatus');
+		expect(ftdCall[0].context.handledErrors({ errors: [...guestLookup.errors, notFoundError, otherError] }))
+			.toEqual([...guestLookup.errors, notFoundError]);
+	});
+
 	it('uses the account FTD status for a logged-in user', async () => {
 		const apollo = mockApollo({
 			ftdLookup: () => Promise.resolve({ data: { my: { id: 1, userAccount: { id: 1, isFirstTimeDepositor: false } } } }),
