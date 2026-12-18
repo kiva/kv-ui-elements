@@ -37,6 +37,7 @@ export const getValidatedSearchState = (loanSearchState, allFacets, queryType) =
  * @param allFacets All available facets from the APIs
  * @param queryType The current query type (lend vs FLSS)
  * @param previousState The previous search state
+ * @param context The Apollo context for the mutation
  * @returns Promise for the results of the mutation
  */
 export const updateSearchState = async (
@@ -46,6 +47,7 @@ export const updateSearchState = async (
 	allFacets,
 	queryType,
 	previousState = {},
+	context = undefined,
 ) => {
 	const validatedPreviousFilters = getValidatedSearchState(previousState, allFacets, queryType);
 	const validatedFilters = getValidatedSearchState(loanQueryFilters, allFacets, queryType);
@@ -60,5 +62,6 @@ export const updateSearchState = async (
 				...validatedFilters,
 			},
 		},
+		context,
 	});
 };
