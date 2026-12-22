@@ -7,7 +7,8 @@
 		"@kiva/kv-tokens",
 		"@kiva/kv-loan-filters",
 		"@kiva/kv-shop",
-		"@kiva/kv-activity-feed"
+		"@kiva/kv-activity-feed",
+		"@kiva/kv-apollo-client"
 	],
 	"command": {
 		"version": {
