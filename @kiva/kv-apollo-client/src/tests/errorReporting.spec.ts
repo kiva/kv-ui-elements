@@ -5,10 +5,17 @@ import {
 	gql,
 	type FetchResult,
 } from '@apollo/client/core';
+import { captureException, getClient } from '@sentry/vue';
 import { combineHandledErrors, createErrorReportingLink } from '../links/errorReporting';
+
+vi.mock('@sentry/vue', () => ({ captureException: vi.fn(), getClient: vi.fn() }));
 
 const loanQuery = gql`query loanQuery { lend { loan(id: 1) { id } } }`;
 const addToBasket = gql`mutation addToBasket { shop { id } }`;
+
+afterEach(() => {
+	vi.clearAllMocks();
+});
 
 function respondWith(result: FetchResult) {
 	return new ApolloLink(() => Observable.of(result));
@@ -288,8 +295,9 @@ test('passes the result and the network error on to the caller', async () => {
 	expect(error).toHaveBeenCalledWith(networkError);
 });
 
-test('uses the console reporter when no reporter is passed', async () => {
+test('by default writes to the console and does not report to Sentry when no Sentry client is set up', async () => {
 	const consoleError = vi.spyOn(console, 'error').mockImplementation(() => {});
+	vi.mocked(getClient).mockReturnValueOnce(undefined);
 	const networkError = new TypeError('Failed to fetch');
 	const link = createErrorReportingLink().concat(failWith(networkError));
 
@@ -299,6 +307,23 @@ test('uses the console reporter when no reporter is passed', async () => {
 		expect.stringContaining('loanQuery'),
 		expect.objectContaining({ error: networkError }),
 	);
+	expect(captureException).not.toHaveBeenCalled();
+	consoleError.mockRestore();
+});
+
+test('by default writes to the console and reports to Sentry when a Sentry client is set up', async () => {
+	const consoleError = vi.spyOn(console, 'error').mockImplementation(() => {});
+	vi.mocked(getClient).mockReturnValueOnce({} as ReturnType<typeof getClient>);
+	const networkError = new TypeError('Failed to fetch');
+	const link = createErrorReportingLink().concat(failWith(networkError));
+
+	await runOperation(link);
+
+	expect(consoleError).toHaveBeenCalledWith(
+		expect.stringContaining('loanQuery'),
+		expect.objectContaining({ error: networkError }),
+	);
+	expect(captureException).toHaveBeenCalledWith(networkError, expect.objectContaining({ level: 'error' }));
 	consoleError.mockRestore();
 });
 
