@@ -76,4 +76,4 @@ A request that got no response at all has neither a GraphQL code nor an HTTP sta
 A reporter is a function that receives each log (`ErrorReporter`, taking an `ErrorReportLog`). The link uses `consoleReporter` when no reporter is passed. When a reporter throws, the link writes the reporter's error and the log to `console.error`.
 
 - `sentryReporter` sends each log with `captureException` at the log's level, fingerprinted by the operation name and the error's code (or name), tagged with `operation_name`, `operation_type`, `error_name` and `ERROR_REPORTING_LINK_TAG`, with the rest of the log attached as the `apollo` context. `ERROR_REPORTING_LINK_TAG` is the tag key that marks the link's events.
-- `consoleReporter` writes `warning` logs to `console.warn` and `error` logs to `console.error`.
+- `consoleReporter` writes `info` logs to `console.info`, `warning` logs to `console.warn` and `error` logs to `console.error`.

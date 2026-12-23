@@ -70,6 +70,16 @@ test('sentryReporter captures the network error itself and fingerprints it by er
 	});
 });
 
+test('consoleReporter writes an info log to console.info', () => {
+	const consoleInfo = vi.spyOn(console, 'info').mockImplementation(() => {});
+	const log = makeLog({ level: 'info' });
+
+	consoleReporter(log);
+
+	expect(consoleInfo).toHaveBeenCalledWith(expect.stringContaining('addToBasket'), log);
+	consoleInfo.mockRestore();
+});
+
 test('consoleReporter writes a warning log to console.warn', () => {
 	const consoleWarn = vi.spyOn(console, 'warn').mockImplementation(() => {});
 	const log = makeLog({ level: 'warning' });

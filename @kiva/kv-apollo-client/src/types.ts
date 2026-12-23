@@ -1,6 +1,6 @@
 import type { FetchResult } from '@apollo/client/core';
 
-export type ErrorReportLevel = 'error' | 'warning';
+export type ErrorReportLevel = 'error' | 'info' | 'warning';
 
 export interface ErrorReportLog {
 	level: ErrorReportLevel,
