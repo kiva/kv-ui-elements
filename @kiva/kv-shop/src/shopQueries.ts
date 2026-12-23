@@ -1,15 +1,31 @@
 import type {
 	ApolloClient,
 	ApolloError,
+	DefaultContext,
 	DocumentNode,
 	MutationOptions,
 	QueryOptions,
 	WatchQueryOptions,
 } from '@apollo/client/core';
+import { combineHandledErrors } from '@kiva/kv-apollo-client';
 import { getBasketID, hasBasketExpired, createBasket } from './basket';
+import { BASKET_EXPIRED_CODES } from './basketErrors';
 import { parseShopError } from './shopError';
 
 const watchQueries = new Set<DocumentNode>();
+
+/**
+ * Combine the basket expired codes with the context's handledErrors when retries remain.
+ */
+function withBasketRetryContext(context: DefaultContext | undefined, retriesLeft: number) {
+	if (retriesLeft <= 0) {
+		return context;
+	}
+	return {
+		...context,
+		handledErrors: combineHandledErrors(BASKET_EXPIRED_CODES, context?.handledErrors),
+	};
+}
 
 /**
  * Call a shop mutation with a basketId, creating a new basket if necessary.
@@ -27,6 +43,7 @@ export async function callShopMutation<TData>(
 				basketId: getBasketID(),
 			},
 			refetchQueries: options.awaitRefetchQueries ? Array.from(watchQueries) : [],
+			context: withBasketRetryContext(options.context, maxretries),
 		});
 		if (result?.errors?.length) {
 			// Retry recoverable basket expired errors
@@ -34,7 +51,7 @@ export async function callShopMutation<TData>(
 			if (basketErrors.length) {
 				// Create a new basket and retry if retries remain
 				if (maxretries > 0) {
-					await createBasket(apollo);
+					await createBasket(apollo, options.context);
 					return callShopMutation(apollo, options, maxretries - 1);
 				}
 				// Fail on basket expired errors if no retries remain
@@ -69,6 +86,7 @@ export async function callShopQuery<TData>(
 				...options.variables,
 				basketId: getBasketID(),
 			},
+			context: withBasketRetryContext(options.context, maxretries),
 		});
 		if (result?.errors?.length) {
 			// Retry recoverable basket expired errors
@@ -76,7 +94,7 @@ export async function callShopQuery<TData>(
 			if (basketErrors.length) {
 				// Create a new basket and retry if retries remain
 				if (maxretries > 0) {
-					await createBasket(apollo);
+					await createBasket(apollo, options.context);
 					return callShopQuery(apollo, options, maxretries - 1);
 				}
 				// Fail on basket expired errors if no retries remain
@@ -133,7 +151,7 @@ export function watchShopQuery<TData>(
 			if (basketErrors.length) {
 				// Create a new basket and retry if retries remain
 				if (retries < maxretries) {
-					createBasket(apollo).then(() => {
+					createBasket(apollo, options.context).then(() => {
 						retries += 1;
 						observable.refetch({
 							...observable.variables,

@@ -1,4 +1,9 @@
-import { gql, type ApolloClient, type MutationOptions } from '@apollo/client/core';
+import {
+	gql,
+	type ApolloClient,
+	type DefaultContext,
+	type MutationOptions,
+} from '@apollo/client/core';
 import { callShopMutation } from './shopQueries';
 
 export interface ApplyKivaCreditData {
@@ -8,9 +13,10 @@ export interface ApplyKivaCreditData {
 	} | null,
 }
 
-export async function applyKivaCredit(apollo: ApolloClient<any>): Promise<boolean> {
+export async function applyKivaCredit(apollo: ApolloClient<any>, context?: DefaultContext): Promise<boolean> {
 	const data = await callShopMutation<ApplyKivaCreditData>(apollo, {
 		awaitRefetchQueries: true,
+		context,
 		mutation: gql`mutation applyKivaCredit($basketId: String) {
 			shop (basketId: $basketId) {
 				id
@@ -29,9 +35,10 @@ export interface RemoveKivaCreditData {
 	} | null,
 }
 
-export async function removeKivaCredit(apollo: ApolloClient<any>): Promise<boolean> {
+export async function removeKivaCredit(apollo: ApolloClient<any>, context?: DefaultContext): Promise<boolean> {
 	const data = await callShopMutation<RemoveKivaCreditData>(apollo, {
 		awaitRefetchQueries: true,
+		context,
 		mutation: gql`mutation removeKivaCredit($basketId: String) {
 			shop (basketId: $basketId) {
 				id
@@ -67,6 +74,7 @@ export async function applyPromoCredit(
 	}
 	const data = await callShopMutation<ApplyPromoCreditData>(apollo, {
 		awaitRefetchQueries: true,
+		context: options?.context,
 		fetchPolicy: options?.fetchPolicy ?? 'network-only',
 		mutation: gql`mutation applyPromoCredit(
 			$basketId: String,
@@ -100,6 +108,7 @@ export async function removePromoCredit(
 	}
 	const data = await callShopMutation<RemovePromoCreditData>(apollo, {
 		awaitRefetchQueries: true,
+		context: options?.context,
 		fetchPolicy: options?.fetchPolicy ?? 'network-only',
 		mutation: gql`mutation removePromoCredit(
 			$basketId: String,

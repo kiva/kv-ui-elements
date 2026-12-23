@@ -1,3 +1,5 @@
+import { BASKET_EXPIRED_CODES } from './basketErrors';
+
 export interface ShopErrorOptions {
 	code: string,
 	original?: object,
@@ -80,12 +82,8 @@ export function parseShopError(error: any) {
 		}, 'You already have a giving fund supporting this group of people.');
 	}
 
-	// Handle errors with shop.invalidBasketId or shop.basketRequired codes
-	if (
-		errorCode === 'shop.invalidBasketId'
-		|| errorCode === 'shop.basketRequired'
-		|| errorCode === 'shop.alreadyCheckedOut'
-	) {
+	// Handle basket expired errors
+	if (BASKET_EXPIRED_CODES.includes(errorCode)) {
 		return new ShopError({
 			code: errorCode,
 			original: error,

@@ -26,6 +26,7 @@ This monorepo uses **Lerna** (independent versioning) and **npm workspaces** for
 - **@kiva/kv-loan-filters** - Loan filtering and query parameter utilities
 - **@kiva/kv-analytics** - Analytics tracking utilities
 - **@kiva/kv-activity-feed** - Activity feed components and utilities
+- **@kiva/kv-apollo-client** - Shared Apollo client links and error reporters
 - **@kiva/vite-plugin-vue-lib-css** - Custom Vite plugin for Vue library CSS handling
 
 ## Monorepo Commands
