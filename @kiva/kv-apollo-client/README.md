@@ -27,10 +27,9 @@ npm link @kiva/kv-apollo-client
 `createErrorReportingLink` creates an Apollo link that logs each failed request at `error` and each GraphQL error in a response at `warning`, one log per error. It logs nothing for an error that has been declared handled through `handledErrors`.
 
 ```js
-import { createErrorReportingLink, sentryReporter } from '@kiva/kv-apollo-client';
+import { createErrorReportingLink } from '@kiva/kv-apollo-client';
 
 const errorReportingLink = createErrorReportingLink({
-	reporter: sentryReporter,
 	handledErrors: 'api.authenticationRequired',
 });
 
@@ -73,7 +72,7 @@ A request that got no response at all has neither a GraphQL code nor an HTTP sta
 
 ## Reporters
 
-A reporter is a function that receives each log (`ErrorReporter`, taking an `ErrorReportLog`). The link uses `consoleReporter` when no reporter is passed. When a reporter throws, the link writes the reporter's error and the log to `console.error`.
+A reporter is a function that receives each log (`ErrorReporter`, taking an `ErrorReportLog`). The link uses `sentryReporter` when no reporter is passed; pass `reporter: consoleReporter` to log to the console only. When a reporter throws, the link writes the reporter's error and the log to `console.error`.
 
 - `sentryReporter` writes each log with `consoleReporter`, so it reaches the server logs and the browser console, and then, when a Sentry client is set up (in the apps, in the browser after `Sentry.init`), sends it with `captureException` at the log's level, fingerprinted by the operation name and the error's code (or name), tagged with `operation_name`, `operation_type`, `error_name` and `ERROR_REPORTING_LINK_TAG`, with the rest of the log attached as the `apollo` context. `ERROR_REPORTING_LINK_TAG` is the tag key that marks the link's events.
 - `consoleReporter` writes `info` logs to `console.info`, `warning` logs to `console.warn` and `error` logs to `console.error`.

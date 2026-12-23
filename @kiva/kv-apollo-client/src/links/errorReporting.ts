@@ -5,7 +5,7 @@ import {
 	type Operation,
 } from '@apollo/client/core';
 import { getMainDefinition } from '@apollo/client/utilities';
-import { consoleReporter } from '../reporters/console';
+import { sentryReporter } from '../reporters/sentry';
 import type {
 	ErrorReporter,
 	ErrorReportLog,
@@ -168,7 +168,7 @@ function report(reporter: ErrorReporter, log: ErrorReportLog) {
  * `warning`, except the errors that the link's or the operation's `handledErrors` marks as handled.
  */
 export function createErrorReportingLink({
-	reporter = consoleReporter,
+	reporter = sentryReporter,
 	handledErrors,
 }: ErrorReportingLinkOptions = {}) {
 	return new ApolloLink((operation, forward) => new Observable<FetchResult>((observer) => {
