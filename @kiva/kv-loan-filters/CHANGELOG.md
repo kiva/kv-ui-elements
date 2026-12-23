@@ -3,6 +3,17 @@
 All notable changes to this project will be documented in this file.
 See [Conventional Commits](https://conventionalcommits.org) for commit guidelines.
 
+# [2.3.0](https://github.com/kiva/kv-ui-elements/compare/@kiva/kv-loan-filters@2.2.0...@kiva/kv-loan-filters@2.3.0) (2026-12-23)
+
+
+### Features
+
+* **kv-loan-filters:** pass a caller context through updateSearchState ([d592520](https://github.com/kiva/kv-ui-elements/commit/d5925202bea93a4a8ed362d282162930f8294f19))
+
+
+
+
+
 # [2.2.0](https://github.com/kiva/kv-ui-elements/compare/@kiva/kv-loan-filters@2.1.0...@kiva/kv-loan-filters@2.2.0) (2026-12-14)
 
 

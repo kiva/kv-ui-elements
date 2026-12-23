@@ -3,6 +3,17 @@
 All notable changes to this project will be documented in this file.
 See [Conventional Commits](https://conventionalcommits.org) for commit guidelines.
 
+# [3.12.0](https://github.com/kiva/kv-ui-elements/compare/@kiva/kv-shop@3.11.21...@kiva/kv-shop@3.12.0) (2026-12-23)
+
+
+### Features
+
+* **kv-shop:** pass caller contexts through and declare retried and expected errors ([05d9411](https://github.com/kiva/kv-ui-elements/commit/05d94117f7fc5dcf27a42b9a294ed68a65929100))
+
+
+
+
+
 ## [3.11.21](https://github.com/kiva/kv-ui-elements/compare/@kiva/kv-shop@3.11.20...@kiva/kv-shop@3.11.21) (2026-12-18)
 
 **Note:** Version bump only for package @kiva/kv-shop
